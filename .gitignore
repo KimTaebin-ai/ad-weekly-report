@@ -2,3 +2,12 @@ node_modules/
 .next/
 .env*.local
 .DS_Store
+/coverage
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+npm-debug.log*
+supabase/.temp/
+supabase/.branches/
