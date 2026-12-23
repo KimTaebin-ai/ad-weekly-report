@@ -125,6 +125,9 @@ BASE_URL=<배포 URL> npx vercel env run -- npm run test:smoke
 - URL: 오너가 main에 머지한 뒤의 Vercel production 배포 주소. 머지 전 확인은 preview `https://ad-weekly-report-rc3jro4t3-taebkims-projects.vercel.app` (커밋 826a7a5)에서 했다 (PR #7 본문).
 - 계정: `admin@demo.local` (admin, 승인·발행 가능), `member@demo.local` (member, 초안·수정만 가능). 비밀번호는 별도 전달.
 - Vercel 배포 보호(Vercel Authentication)가 켜져 있으면 Vercel 팀 계정으로 로그인해야 열린다.
+- CSV 파일 없이 보려면: 로그인 후 업로드 화면에서 "테스트 세트"를 고르고 세트를 선택한 뒤 "테스트 세트로 검수"를 누른다. 파일 업로드와 같은 파이프라인(정규화→검수→초안→승인)을 탄다.
+  - "심어 둔 오류 4개" (`sample-data/`): R2 차단, R3·R4·R5 경고가 보이고 초안은 막힌다.
+  - "R2 수정본" (`tests/fixtures/`): 차단이 없어 초안 생성 → 승인(admin) → 발행까지 바로 해 볼 수 있다.
 
 ## 알려진 한계
 

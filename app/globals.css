@@ -37,3 +37,5 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eef0f2; }
 pre.body { white-space: pre-wrap; font-family: inherit; background: #f6f8fa; border-radius: 6px; padding: 12px; }
 fieldset { border: 1px solid #e3e6ea; border-radius: 6px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
 legend { font-weight: 600; font-size: 14px; padding: 0 4px; }
+.mode-switch { display: flex; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid #eef0f2; }
+.sample-set p { margin: 0 0 4px 24px; }

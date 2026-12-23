@@ -1,11 +1,12 @@
 "use server";
 
-// CSV 3개 업로드 → normalize → runChecks → uploads, ad_rows, check_results 저장 → 검수 결과 화면으로.
+// CSV 3개 업로드(또는 내장 테스트 세트 선택) → normalize → runChecks → uploads, ad_rows, check_results 저장 → 검수 결과 화면으로.
 // 모든 저장은 로그인한 사용자 세션으로 하므로 RLS(같은 workspace 멤버만)가 걸린다.
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { CHANNELS, CHANNEL_LABEL, checkUploads } from "@/lib/app/pipeline";
+import { loadSampleSet } from "@/lib/app/sample-sets-load";
 import { getMembership } from "@/lib/app/session";
 import type { Channel } from "@/lib/normalize";
 import { createClient } from "@/lib/supabase/server";
@@ -17,14 +18,29 @@ export async function uploadCsvs(_prev: { error?: string } | undefined, formData
   const me = await getMembership(supabase);
   if (!me) return { error: "로그인이 필요하거나 workspace 멤버가 아닙니다" };
 
-  const files = {} as Record<Channel, File>;
+  // 입력만 다르고(첨부 파일 또는 내장 테스트 세트) 이후 정규화·검수·저장은 같은 경로를 탄다
+  const files = {} as Record<Channel, { name: string }>;
   const texts = {} as Record<Channel, string>;
-  for (const ch of CHANNELS) {
-    const f = formData.get(ch);
-    if (!(f instanceof File) || f.size === 0) return { error: `${CHANNEL_LABEL[ch]} CSV를 선택하세요` };
-    if (f.size > MAX_FILE_BYTES) return { error: `${CHANNEL_LABEL[ch]} CSV가 2MB를 넘습니다` };
-    files[ch] = f;
-    texts[ch] = await f.text();
+  const sampleSet = formData.get("sampleSet");
+  if (typeof sampleSet === "string" && sampleSet !== "") {
+    let loaded;
+    try {
+      loaded = loadSampleSet(sampleSet);
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : String(e) };
+    }
+    for (const ch of CHANNELS) {
+      files[ch] = { name: loaded[ch].name };
+      texts[ch] = loaded[ch].text;
+    }
+  } else {
+    for (const ch of CHANNELS) {
+      const f = formData.get(ch);
+      if (!(f instanceof File) || f.size === 0) return { error: `${CHANNEL_LABEL[ch]} CSV를 선택하세요` };
+      if (f.size > MAX_FILE_BYTES) return { error: `${CHANNEL_LABEL[ch]} CSV가 2MB를 넘습니다` };
+      files[ch] = f;
+      texts[ch] = await f.text();
+    }
   }
 
   let result;
