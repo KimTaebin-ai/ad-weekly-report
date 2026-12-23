@@ -8,7 +8,7 @@ import { FakeSheetsClient, FakeSlackClient, MemoryRunStore } from "@/lib/publish
 import { buildAlertText, buildSheetTab, buildSlackMessage, redactSecrets, sheetTabTitle } from "@/lib/publish/format";
 import { runPublish } from "@/lib/publish/publish";
 import { createSlackWebhookClient } from "@/lib/publish/slack";
-import { createGoogleSheetsClient } from "@/lib/publish/sheets";
+import { createGoogleSheetsClient, signServiceAccountJwt } from "@/lib/publish/sheets";
 import type { PublishReport } from "@/lib/publish/types";
 
 const ROOT = join(__dirname, "..");
@@ -271,5 +271,36 @@ describe("외부 클라이언트 (fetch 주입, 네트워크 없음)", () => {
     expect(err?.message).toContain("400");
     expect(err?.message).toContain("already exists");
     expect(err?.message).not.toContain("tok-secret");
+  });
+
+  it("서비스 계정 JWT: 테스트용 키로 서명한 JWT가 공개키로 검증되고 클레임이 맞다", async () => {
+    const { generateKeyPairSync, createVerify } = await import("node:crypto");
+    const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const pem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+    const jwt = signServiceAccountJwt({
+      email: "svc@example.iam.gserviceaccount.com",
+      privateKey: pem.replace(/\n/g, "\\n"),
+      scope: "https://www.googleapis.com/auth/spreadsheets",
+      nowSeconds: 1_800_000_000,
+    });
+    const [h, p, sig] = jwt.split(".");
+    const dec = (x: string) => JSON.parse(Buffer.from(x, "base64url").toString("utf8"));
+    expect(dec(h)).toEqual({ alg: "RS256", typ: "JWT" });
+    expect(dec(p)).toEqual({
+      iss: "svc@example.iam.gserviceaccount.com",
+      scope: "https://www.googleapis.com/auth/spreadsheets",
+      aud: "https://oauth2.googleapis.com/token",
+      iat: 1_800_000_000,
+      exp: 1_800_000_000 + 3600,
+    });
+    const verifier = createVerify("RSA-SHA256");
+    verifier.update(`${h}.${p}`);
+    expect(verifier.verify(publicKey, Buffer.from(sig, "base64url"))).toBe(true);
+
+    // 다른 키의 공개키로는 검증되지 않는다
+    const other = generateKeyPairSync("rsa", { modulusLength: 2048 }).publicKey;
+    const v2 = createVerify("RSA-SHA256");
+    v2.update(`${h}.${p}`);
+    expect(v2.verify(other, Buffer.from(sig, "base64url"))).toBe(false);
   });
 });
