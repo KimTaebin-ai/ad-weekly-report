@@ -19,7 +19,6 @@ const R5_CAMPAIGN = "일반키워드_소파";
 
 const out = (draft: string, mentions_block: boolean, mentions_r5_campaigns: string[]): SummaryOutput => ({
   draft,
-  numbers: [],
   mentions_block,
   mentions_r5_campaigns,
 });
@@ -145,7 +144,7 @@ describe("reconcileStatus: 맞는 초안과 필드", () => {
   });
 
   it("필드가 없으면 반려 (모델이 빠뜨린 경우, 재생성되게)", () => {
-    const r = reconcileStatus(tiny, { draft: "차단 항목은 없습니다.", numbers: [] });
+    const r = reconcileStatus(tiny, { draft: "차단 항목은 없습니다." });
     expect(r.filter((m) => m.reason === "status_field_missing").map((m) => m.detail)).toEqual([
       "mentions_block",
       "mentions_r5_campaigns",
@@ -168,7 +167,9 @@ describe("어댑터 스키마와 프롬프트", () => {
     expect(s.properties.mentions_block.type).toBe("boolean");
     expect(s.properties.mentions_r5_campaigns.type).toBe("array");
     expect(s.properties.mentions_r5_campaigns.items?.type).toBe("string");
-    expect(s.required).toEqual(expect.arrayContaining(["draft", "numbers", "mentions_block", "mentions_r5_campaigns"]));
+    expect(s.required).toEqual(expect.arrayContaining(["draft", "mentions_block", "mentions_r5_campaigns"]));
+    // 보강 PR 1: 숫자는 {{key}}로 코드가 채우므로 모델 응답에 numbers 필드가 없다
+    expect(s.properties.numbers).toBeUndefined();
   });
 
   it("parseSummaryOutput는 두 필드를 넘기고, 없거나 형식이 틀리면 비워 두어 대조에서 반려되게 한다", () => {

@@ -103,6 +103,8 @@ export async function createDraft(_prev: { error?: string } | undefined, formDat
         mismatches: summary.status === "needs_review" ? summary.mismatches : [],
         issues: summary.status === "needs_review" ? summary.issues : [],
         numbers: summary.numbers,
+        // LLM 원문 ({{key}} 자리표시). body는 코드가 key를 채운 결과
+        template: summary.template,
       },
     })
     .select("id")

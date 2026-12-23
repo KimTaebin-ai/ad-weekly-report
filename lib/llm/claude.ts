@@ -45,7 +45,7 @@ export class ClaudeAdapter implements LlmAdapter {
         tools: [
           {
             name: TOOL_NAME,
-            description: "요약 초안과 초안에 쓴 숫자 목록을 제출한다",
+            description: "요약 원문({{key}} 자리표시 포함)과 검수 상태 필드를 제출한다",
             input_schema: SUMMARY_JSON_SCHEMA,
           },
         ],

@@ -32,6 +32,12 @@ describe("buildPlaceholders: key 목록은 집계표에서 코드로 만든다",
     expect(value("campaign.A.cost.this_week")).toBe("123,456원");
   });
 
+  it("천 단위가 넘는 비율도 쉼표를 넣는다 (fixtures ROAS)", () => {
+    const v = buildPlaceholders(fixtures).get("total.roas.this_week")?.value;
+    expect(v).toBe(`${roundHalfUp(fixtures.total.thisWeek.roas! * 100, 1).toLocaleString("en-US", { minimumFractionDigits: 1 })}%`);
+    expect(v).toMatch(/^\d{1,3}(,\d{3})+\.\d%$/);
+  });
+
   it("증감 key는 코드가 방향 낱말까지 붙인다 (LLM은 증가/감소를 쓰지 않는다)", () => {
     expect(value("total.cost.change")).toBe("23.5% 증가");
     expect(value("naver.clicks.change")).toBe("25.0% 감소");

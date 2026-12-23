@@ -228,22 +228,22 @@ describe("check_count 제거 (오너 결정: 검수 결과는 숫자 없이 말�
     expect(r.mismatches).toContainEqual(expect.objectContaining({ text: "1건", source: "list", reason: "unknown_metric" }));
   });
 
-  it("지표 목록과 JSON 스키마 enum에 check_count가 없다", () => {
+  it("지표 목록에 check_count가 없고, 모델 응답 스키마에는 숫자 목록 자체가 없다 (보강 PR 1)", () => {
     expect(ITEM_METRICS).not.toContain("check_count");
-    expect(SUMMARY_JSON_SCHEMA.properties.numbers.items.properties.metric.enum).not.toContain("check_count");
+    expect((SUMMARY_JSON_SCHEMA.properties as Record<string, unknown>).numbers).toBeUndefined();
   });
 
-  it("모델이 check_count를 보내도 파싱은 통과시켜 대조에서 반려되게 한다 (재생성 가능)", () => {
+  it("모델이 예전 numbers 필드를 보내도 파싱은 draft와 상태 필드만 남긴다", () => {
     const out = parseSummaryOutput({
       draft: "중복 행이 1건 있습니다.",
       numbers: [{ metric: "check_count", scope: "R3", period: "this_week", value: "1건" }],
     });
-    expect(out.numbers[0].metric).toBe("check_count");
-    expect(reconcile(tiny, out).ok).toBe(false);
+    expect(out).toEqual({ draft: "중복 행이 1건 있습니다." });
   });
 
-  it("프롬프트에 check_count가 없고, 목록은 본문 숫자만·검수 결과는 말로 쓰라는 규칙이 있다", () => {
+  it("프롬프트에 check_count가 없고, 숫자는 {{key}}로만·검수 결과는 말로 쓰라는 규칙이 있다", () => {
     expect(SYSTEM_PROMPT).not.toContain("check_count");
-    expect(SYSTEM_PROMPT).toContain("목록에는 본문에 쓴 숫자만 넣고, 검수 결과는 숫자 없이 말로 설명한다");
+    expect(SYSTEM_PROMPT).toContain("본문에 숫자(0~9)를 직접 쓰지 않는다");
+    expect(SYSTEM_PROMPT).toContain("검수 결과는 숫자 없이 말로 설명한다");
   });
 });
