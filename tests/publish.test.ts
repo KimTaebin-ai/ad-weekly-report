@@ -56,7 +56,7 @@ function deps(opts: { slackFail?: number; sheetsFail?: number; alertFail?: numbe
 }
 
 describe("runPublish", () => {
-  it("둘 다 성공 → markPublished 1회, runs에 succeeded 2건, 알림 없음", async () => {
+  it("모두 성공 → markPublished 1회, runs에 succeeded 3건(쓰기·다시 읽기·Slack), 알림 없음", async () => {
     const d = deps();
     const out = await runPublish(sampleReport(), d.deps);
     expect(out.ok).toBe(true);
@@ -65,7 +65,7 @@ describe("runPublish", () => {
     expect(d.slack.calls).toHaveLength(1);
     expect(d.alert.calls).toHaveLength(0);
     const kinds = d.runs.rows.filter((r) => r.status === "succeeded").map((r) => r.kind).sort();
-    expect(kinds).toEqual(["publish_sheets", "publish_slack"]);
+    expect(kinds).toEqual(["publish_sheets", "publish_slack", "verify_sheets"]);
     expect(d.runs.rows.every((r) => r.finishedAt !== null)).toBe(true);
   });
 

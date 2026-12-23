@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { checkUploads, CHANNELS } from "@/lib/app/pipeline";
 import { FakeSheetsClient, FakeSlackClient } from "@/lib/publish/fake";
+import type { SheetCell, SheetTab } from "@/lib/publish/types";
 import {
   createTestWorkspace,
   loadEnv,
@@ -40,9 +41,9 @@ let memberClient: SupabaseClient;
 let adminClient: SupabaseClient;
 let batchId: string;
 
-function fakes(opts: { slackFail?: number; sheetsFail?: number } = {}) {
+function fakes(opts: { slackFail?: number; sheetsFail?: number; sheets?: FakeSheetsClient } = {}) {
   const f = {
-    sheets: new FakeSheetsClient({ fail: opts.sheetsFail ?? 0 }),
+    sheets: opts.sheets ?? new FakeSheetsClient({ fail: opts.sheetsFail ?? 0 }),
     slack: new FakeSlackClient({ fail: opts.slackFail ?? 0 }),
     alert: new FakeSlackClient(),
     secrets: [] as string[],
@@ -152,7 +153,7 @@ describe("발행 권한과 상태", () => {
 });
 
 describe("발행 흐름", () => {
-  it("둘 다 성공 → published, runs에 succeeded 2건", async () => {
+  it("모두 성공 → published, runs에 succeeded 3건(쓰기·다시 읽기·Slack)", async () => {
     const id = await newReport("approved");
     const f = fakes();
     session.client = adminClient;
@@ -161,7 +162,7 @@ describe("발행 흐름", () => {
     expect(row.status).toBe("published");
     expect(row.published_at).toBeTruthy();
     const runs = await runsOf(id);
-    expect(runs.filter((r) => r.status === "succeeded").map((r) => r.kind).sort()).toEqual(["publish_sheets", "publish_slack"]);
+    expect(runs.filter((r) => r.status === "succeeded").map((r) => r.kind).sort()).toEqual(["publish_sheets", "publish_slack", "verify_sheets"]);
     expect(runs.every((r) => r.finished_at)).toBe(true);
     expect(f.alert.calls).toHaveLength(0);
     expect(f.sheets.calls[0].title).toContain("2026-12-14");
@@ -191,6 +192,46 @@ describe("발행 흐름", () => {
     runs = await runsOf(id);
     expect(runs.filter((r) => r.kind === "publish_sheets" && r.status === "succeeded")).toHaveLength(1);
     expect(runs.filter((r) => r.kind === "publish_slack" && r.status === "succeeded")).toHaveLength(1);
+  });
+
+  it("Sheets가 성공 응답을 주면서 다른 값을 저장 → verify_sheets failed(runs), 알림, Slack 미발행, approved 유지. 재시도는 다시 읽기만", async () => {
+    const id = await newReport("approved");
+    const tabs = new Map<string, SheetCell[][]>();
+    const tamper = (tab: SheetTab): SheetTab => {
+      const costCol = tab.rows.find((r) => r[0] === "범위")!.indexOf("비용(원)");
+      return {
+        ...tab,
+        rows: tab.rows.map((r) => (r[0] === "채널" && r[1] === "naver" && r[3] === "이번 주" ? r.map((c, i) => (i === costCol ? 1 : c)) : r)),
+      };
+    };
+    const first = fakes({ sheets: new FakeSheetsClient({ tabs, tamper }) });
+    session.client = adminClient;
+    const res = await publishReport(id);
+    expect(res.ok).toBe(false);
+    if (res.ok) throw new Error("unreachable");
+    expect(res.failedStep).toBe("verify_sheets");
+    expect((await statusOf(id)).status).toBe("approved");
+    let runs = await runsOf(id);
+    expect(runs.filter((r) => r.kind === "publish_sheets").map((r) => r.status)).toEqual(["succeeded"]);
+    expect(runs.filter((r) => r.kind === "verify_sheets").map((r) => r.status)).toEqual(["failed"]);
+    expect(runs.find((r) => r.kind === "verify_sheets")!.error).toContain("naver");
+    expect(runs.filter((r) => r.kind === "publish_slack")).toEqual([]);
+    expect(first.slack.calls).toHaveLength(0);
+    expect(first.alert.calls).toHaveLength(1);
+    expect(first.alert.calls[0].text).toContain("verify_sheets");
+
+    // 시트 값을 바로잡은 뒤 재시도: 탭을 다시 쓰지 않고 다시 읽기 → Slack → published
+    const [title] = [...tabs.keys()];
+    tabs.set(title, first.sheets.calls[0].rows);
+    const retry = fakes({ sheets: new FakeSheetsClient({ tabs }) });
+    expect(await publishReport(id)).toEqual({ ok: true });
+    expect(retry.sheets.calls).toHaveLength(0);
+    expect(retry.sheets.reads).toEqual([title]);
+    expect(tabs.size).toBe(1);
+    expect(retry.slack.calls).toHaveLength(1);
+    expect((await statusOf(id)).status).toBe("published");
+    runs = await runsOf(id);
+    expect(runs.filter((r) => r.kind === "verify_sheets").map((r) => r.status)).toEqual(["failed", "succeeded"]);
   });
 
   it("이미 published인 보고는 다시 발행하지 않는다", async () => {
