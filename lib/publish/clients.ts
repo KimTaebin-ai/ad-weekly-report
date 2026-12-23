@@ -30,7 +30,10 @@ export function getPublishClients(env: NodeJS.ProcessEnv = process.env): Publish
   const sheets: SheetsClient =
     email && key && sheetId
       ? createGoogleSheetsClient({ email, privateKey: key, sheetId })
-      : { addTab: async () => missing("GOOGLE_SERVICE_ACCOUNT_EMAIL/GOOGLE_PRIVATE_KEY/GOOGLE_SHEET_ID") };
+      : {
+          addTab: async () => missing("GOOGLE_SERVICE_ACCOUNT_EMAIL/GOOGLE_PRIVATE_KEY/GOOGLE_SHEET_ID"),
+          readTab: async () => missing("GOOGLE_SERVICE_ACCOUNT_EMAIL/GOOGLE_PRIVATE_KEY/GOOGLE_SHEET_ID"),
+        };
 
   const secrets = [slackUrl, alertUrl, key, key?.replace(/\\n/g, "\n")].filter((v): v is string => !!v);
   return { sheets, slack, alert, secrets };
