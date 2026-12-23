@@ -6,7 +6,7 @@
 // 걸린 시간(업로드 클릭 → 승인 완료)과 보고 id를 test-results/smoke-timing.json(git 제외)에 적는다.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 const ROOT = join(__dirname, "..");
 const FIXTURES = {
@@ -16,6 +16,18 @@ const FIXTURES = {
 };
 const ADMIN = { email: "admin@demo.local", password: process.env.DEMO_ADMIN_PASSWORD ?? "" };
 const MEMBER = { email: "member@demo.local", password: process.env.DEMO_MEMBER_PASSWORD ?? "" };
+
+// Vercel 배포 보호를 끄지 않고 통과한다: 있는 값만 배포 주소(origin) 요청에 헤더로 붙인다. 다른 호스트로는 보내지 않는다.
+//   VERCEL_OIDC_TOKEN: `npx vercel env run -- npm run test:smoke`로 주입 (같은 프로젝트 Preview 접근)
+//   VERCEL_AUTOMATION_BYPASS_SECRET: 보호 우회 시크릿을 따로 만든 경우
+async function allowProtectedDeployment(ctx: BrowserContext) {
+  const h: Record<string, string> = {};
+  if (process.env.VERCEL_OIDC_TOKEN) h["x-vercel-trusted-oidc-idp-token"] = process.env.VERCEL_OIDC_TOKEN;
+  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) h["x-vercel-protection-bypass"] = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (!Object.keys(h).length || !process.env.BASE_URL) return;
+  const origin = new URL(process.env.BASE_URL).origin;
+  await ctx.route(`${origin}/**`, (route) => route.continue({ headers: { ...route.request().headers(), ...h } }));
+}
 
 test.skip(!process.env.BASE_URL, "BASE_URL이 없으면 배포 스모크를 건너뛴다");
 test.setTimeout(240_000);
@@ -34,6 +46,7 @@ test("배포: admin 업로드 → 초안(Gemini) → 수정 → 승인 → 발�
 }) => {
   expect(ADMIN.password, "DEMO_ADMIN_PASSWORD 필요").not.toBe("");
   expect(MEMBER.password, "DEMO_MEMBER_PASSWORD 필요").not.toBe("");
+  await allowProtectedDeployment(page.context());
   const t: Record<string, string> = {};
   const mark = (k: string) => (t[k] = new Date().toISOString());
 
@@ -66,6 +79,7 @@ test("배포: admin 업로드 → 초안(Gemini) → 수정 → 승인 → 발�
 
   // member: 같은 draft 보고에서 승인 버튼이 없다
   const memberCtx = await browser.newContext();
+  await allowProtectedDeployment(memberCtx);
   const memberPage = await memberCtx.newPage();
   await login(memberPage, MEMBER);
   await memberPage.goto(reportUrl);
