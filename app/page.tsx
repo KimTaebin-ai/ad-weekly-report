@@ -1,69 +1,64 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { UploadForm } from "./upload-form";
+import { getMembership } from "@/lib/app/session";
+import { createClient } from "@/lib/supabase/server";
 
-export default function Home() {
+// 로그인 세션마다 다른 화면이라 즉시 전환(정적 셸)을 요구하지 않는다
+export const instant = false;
+
+export default async function Home() {
+  const supabase = await createClient();
+  const me = await getMembership(supabase);
+  if (!me) redirect("/login");
+
+  const { data: reports } = await supabase
+    .from("reports")
+    .select("id, period_start, period_end, status, created_at")
+    .eq("workspace_id", me.workspaceId)
+    .order("created_at", { ascending: false })
+    .limit(10);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main>
+      <section className="card">
+        <h1 style={{ marginBottom: 4 }}>CSV 업로드</h1>
+        <p className="muted" style={{ marginBottom: 12 }}>
+          네이버·메타·구글 광고 관리자에서 내려받은 일 단위 CSV 3개를 올리면 검수(R1~R6) 결과를 보여 줍니다.
+        </p>
+        <UploadForm />
+      </section>
+      <section className="card">
+        <h2>최근 보고</h2>
+        {reports && reports.length > 0 ? (
+          <table>
+            <thead>
+              <tr>
+                <th>기간</th>
+                <th>상태</th>
+                <th>만든 시각</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reports.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <Link href={`/reports/${r.id}`}>
+                      {r.period_start} ~ {r.period_end}
+                    </Link>
+                  </td>
+                  <td>
+                    <span className={`badge ${r.status}`}>{r.status}</span>
+                  </td>
+                  <td className="muted">{new Date(r.created_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="muted">아직 보고가 없습니다.</p>
+        )}
+      </section>
+    </main>
   );
 }
