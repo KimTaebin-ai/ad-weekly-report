@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DraftForm, type R3Group } from "./draft-form";
 import { CHANNEL_LABEL, duplicateGroups } from "@/lib/app/pipeline";
 import type { CheckId, CheckLevel } from "@/lib/checks";
+import { checkR7, type SourceFreshness } from "@/lib/monitor";
 import type { AdRow, Channel } from "@/lib/normalize";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,11 +24,11 @@ export default async function BatchPage({ params }: PageProps<"/batches/[id]">) 
   const { id: batchId } = await params;
   const supabase = await createClient();
 
-  const { data: uploads } = await supabase.from("uploads").select("id, channel, filename, created_at").eq("batch_id", batchId);
+  const { data: uploads } = await supabase.from("uploads").select("id, workspace_id, channel, filename, created_at").eq("batch_id", batchId);
   if (!uploads || uploads.length === 0) notFound();
   const uploadIds = uploads.map((u) => u.id);
 
-  const [{ data: checks }, { data: dbRows }, { data: reports }] = await Promise.all([
+  const [{ data: checks }, { data: dbRows }, { data: reports }, { data: freshness }] = await Promise.all([
     supabase.from("check_results").select("rule_id, level, rows, message").in("upload_id", uploadIds),
     supabase
       .from("ad_rows")
@@ -35,7 +36,21 @@ export default async function BatchPage({ params }: PageProps<"/batches/[id]">) 
       .in("upload_id", uploadIds)
       .order("id"),
     supabase.from("reports").select("id, status, created_at").eq("batch_id", batchId).order("created_at"),
+    // R7 신선도: 업로드 시각 기준, 판단은 DB now() (source_freshness 뷰)
+    supabase.from("source_freshness").select("workspace_id, channel, expected_interval, last_ingested_at, stale").eq("workspace_id", uploads[0].workspace_id),
   ]);
+  const r7 = checkR7(
+    (freshness ?? []).map(
+      (s): SourceFreshness => ({
+        workspaceId: s.workspace_id,
+        channel: s.channel as Channel,
+        expectedInterval: String(s.expected_interval),
+        lastIngestedAt: s.last_ingested_at,
+        stale: Boolean(s.stale),
+        alertDue: false,
+      }),
+    ),
+  );
   const rows = (dbRows ?? []).map((r) => ({ ...r, cost: Number(r.cost) })) as (AdRow & { id: number; excluded: boolean })[];
 
   // 행 위치 → "구글 CSV 30번째 줄" (헤더가 1번째 줄)
@@ -114,6 +129,11 @@ export default async function BatchPage({ params }: PageProps<"/batches/[id]">) 
               </li>
             );
           })}
+          <li data-testid="check-R7">
+            <strong>R7</strong>{" "}
+            {r7.rows.length > 0 ? <span className="badge warn">경고 {r7.rows.length}건</span> : <span className="badge pass">통과</span>}{" "}
+            <span>{r7.message}</span>
+          </li>
         </ul>
       </section>
 

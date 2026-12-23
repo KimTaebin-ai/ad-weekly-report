@@ -2,8 +2,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RunFinish, RunKind, RunStore } from "./types";
 
-/** started로 이만큼 지난 발행 단계는 서버가 중간에 죽은 것으로 보고 failed로 닫는다 (재시도를 막지 않게) */
-const STALE_MS = 5 * 60 * 1000;
+/**
+ * started로 이만큼 지난 발행 단계는 서버가 중간에 죽은 것으로 보고 failed로 닫는다 (재시도를 막지 않게).
+ * 이 보고·이 단계만 닫고 알리지 않는다. 모든 실행을 보는 멈춤 감지(15분, 알림)는 /api/monitor가 한다 (lib/monitor.ts).
+ * 둘 다 DB 함수 close_stuck_runs로 DB now() 기준 비교를 한다. 시각은 DB 트리거가 채운다 (앱 시각을 보내지 않는다).
+ */
+const STALE_MINUTES = 5;
 
 export class SupabaseRunStore implements RunStore {
   constructor(
@@ -20,13 +24,12 @@ export class SupabaseRunStore implements RunStore {
 
   async start(kind: RunKind) {
     if (kind !== "alert") {
-      await this.db
-        .from("runs")
-        .update({ status: "failed", error: "중단됨 (5분 넘게 끝나지 않음)", finished_at: new Date().toISOString() })
-        .eq("report_id", this.reportId)
-        .eq("kind", kind)
-        .eq("status", "started")
-        .lt("started_at", new Date(Date.now() - STALE_MS).toISOString());
+      await this.db.rpc("close_stuck_runs", {
+        p_older_than: `${STALE_MINUTES} minutes`,
+        p_error: `중단됨 (${STALE_MINUTES}분 넘게 끝나지 않음)`,
+        p_report_id: this.reportId,
+        p_kind: kind,
+      });
     }
     const { data, error } = await this.db
       .from("runs")
@@ -47,7 +50,6 @@ export class SupabaseRunStore implements RunStore {
       .update({
         status: result.status,
         error: result.status === "failed" ? result.error.slice(0, 1000) : null,
-        finished_at: new Date().toISOString(),
       })
       .eq("id", id);
     if (error) throw new Error(error.message);

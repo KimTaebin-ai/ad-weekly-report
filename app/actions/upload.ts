@@ -2,12 +2,14 @@
 
 // CSV 3개 업로드(또는 내장 테스트 세트 선택) → normalize → runChecks → uploads, ad_rows, check_results 저장 → 검수 결과 화면으로.
 // 모든 저장은 로그인한 사용자 세션으로 하므로 RLS(같은 workspace 멤버만)가 걸린다.
+// 실행은 runs(kind='upload_check')에 남고, 성공하면 채널별 sources.last_ingested_at을 DB now()로 갱신한다 (R7 신선도의 기준).
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { CHANNELS, CHANNEL_LABEL, checkUploads } from "@/lib/app/pipeline";
+import { startPipelineRun } from "@/lib/app/run-log";
 import { loadSampleSet } from "@/lib/app/sample-sets-load";
-import { getMembership } from "@/lib/app/session";
+import { getMembership, type Membership } from "@/lib/app/session";
 import type { Channel } from "@/lib/normalize";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,6 +20,27 @@ export async function uploadCsvs(_prev: { error?: string } | undefined, formData
   const me = await getMembership(supabase);
   if (!me) return { error: "로그인이 필요하거나 workspace 멤버가 아닙니다" };
 
+  const run = await startPipelineRun(me.workspaceId, "upload_check");
+  let res: Awaited<ReturnType<typeof ingest>>;
+  try {
+    res = await ingest(supabase, me, formData);
+  } catch (e) {
+    await run.finish({ status: "failed", error: e instanceof Error ? e.message : String(e) });
+    throw e;
+  }
+  if ("error" in res) {
+    await run.finish({ status: "failed", error: res.error });
+    return res;
+  }
+  await run.finish({ status: "succeeded" });
+  redirect(`/batches/${res.batchId}`);
+}
+
+async function ingest(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  me: Membership,
+  formData: FormData,
+): Promise<{ error: string } | { batchId: string }> {
   // 입력만 다르고(첨부 파일 또는 내장 테스트 세트) 이후 정규화·검수·저장은 같은 경로를 탄다
   const files = {} as Record<Channel, { name: string }>;
   const texts = {} as Record<Channel, string>;
@@ -93,5 +116,9 @@ export async function uploadCsvs(_prev: { error?: string } | undefined, formData
   const { error: ckErr } = await supabase.from("check_results").insert(checkRows);
   if (ckErr) return { error: `검수 결과 저장 실패: ${ckErr.message}` };
 
-  redirect(`/batches/${batchId}`);
+  // 업로드 성공: 이 묶음 채널들의 마지막 업로드 시각을 DB now()로 (사용자 세션, 멤버만 가능한 DB 함수)
+  const { error: inErr } = await supabase.rpc("mark_batch_ingested", { p_batch_id: batchId });
+  if (inErr) return { error: `업로드 시각 저장 실패: ${inErr.message}` };
+
+  return { batchId };
 }

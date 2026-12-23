@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { blockingChecks, buildAggregate, duplicateGroups } from "@/lib/app/pipeline";
 import { getLlmAdapter } from "@/lib/app/llm-provider";
+import { startPipelineRun } from "@/lib/app/run-log";
 import { getMembership, roleIn, type ActionResult } from "@/lib/app/session";
 import type { CheckId, CheckLevel } from "@/lib/checks";
 import type { AdRow, Channel } from "@/lib/normalize";
@@ -37,7 +38,33 @@ export async function createDraft(_prev: { error?: string } | undefined, formDat
     .eq("batch_id", batchId);
   if (!uploads || uploads.length === 0) return { error: "업로드를 찾을 수 없습니다" };
   const workspaceId = uploads[0].workspace_id as string;
-  const uploadIds = uploads.map((u) => u.id as string);
+
+  // 초안 생성 실행을 runs(kind='draft')에 남긴다. 실패 사유(차단, LLM 실패, 저장 실패)도 남는다
+  const run = await startPipelineRun(workspaceId, "draft");
+  let res: { error: string } | { reportId: string };
+  try {
+    res = await buildDraft(supabase, me.user.id, formData, batchId, workspaceId, uploads);
+  } catch (e) {
+    await run.finish({ status: "failed", error: e instanceof Error ? e.message : String(e) });
+    throw e;
+  }
+  if ("error" in res) {
+    await run.finish({ status: "failed", error: res.error });
+    return res;
+  }
+  await run.finish({ status: "succeeded", reportId: res.reportId });
+  redirect(`/reports/${res.reportId}`);
+}
+
+async function buildDraft(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  formData: FormData,
+  batchId: string,
+  workspaceId: string,
+  uploads: { id: string; channel: string; source_cost_total: number | string | null }[],
+): Promise<{ error: string } | { reportId: string }> {
+  const uploadIds = uploads.map((u) => u.id);
 
   const { data: checks } = await supabase.from("check_results").select("rule_id, level, rows").in("upload_id", uploadIds);
   const blocking = blockingChecks(
@@ -96,7 +123,7 @@ export async function createDraft(_prev: { error?: string } | undefined, formDat
       period_end: table.thisWeek.end,
       status: "draft",
       body: summary.draft,
-      created_by: me.user.id,
+      created_by: userId,
       review: {
         status: summary.status,
         attempts: summary.attempts.length,
@@ -111,7 +138,7 @@ export async function createDraft(_prev: { error?: string } | undefined, formDat
     .single();
   if (repErr || !report) return { error: `초안 저장 실패: ${repErr?.message}` };
 
-  redirect(`/reports/${report.id}`);
+  return { reportId: report.id as string };
 }
 
 /** 초안 본문 수정. 바뀌었을 때만 report_edits에 이전/이후/편집자를 남긴다 (시각은 DB 기본값). */
