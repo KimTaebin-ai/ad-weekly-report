@@ -10,10 +10,18 @@ import { getLlmAdapter } from "@/lib/app/llm-provider";
 import { getMembership, roleIn, type ActionResult } from "@/lib/app/session";
 import type { CheckId, CheckLevel } from "@/lib/checks";
 import type { AdRow, Channel } from "@/lib/normalize";
-import { summarize } from "@/lib/summarize";
+import { MAX_REGENERATIONS, summarize } from "@/lib/summarize";
 import { createClient } from "@/lib/supabase/server";
 
 const MAX_BODY_CHARS = 10_000;
+
+/** 재생성 횟수. 기본은 SPEC의 최대 2회. 실호출 횟수를 줄이고 싶을 때만 SUMMARY_MAX_REGENERATIONS(0~2)로 낮춘다 */
+function maxRegenerations(): number {
+  const raw = process.env.SUMMARY_MAX_REGENERATIONS;
+  if (!raw) return MAX_REGENERATIONS;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= MAX_REGENERATIONS ? n : MAX_REGENERATIONS;
+}
 
 /** 업로드 묶음 → (R3 선택 반영) → 집계 → summarize → reports(draft) 저장 → 초안 화면으로. */
 export async function createDraft(_prev: { error?: string } | undefined, formData: FormData) {
@@ -74,7 +82,7 @@ export async function createDraft(_prev: { error?: string } | undefined, formDat
 
   let summary;
   try {
-    summary = await summarize(table, getLlmAdapter());
+    summary = await summarize(table, getLlmAdapter(), { maxRegenerations: maxRegenerations() });
   } catch (e) {
     return { error: `초안 생성 실패: ${e instanceof Error ? e.message : String(e)}` };
   }
