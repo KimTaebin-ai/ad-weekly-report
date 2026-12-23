@@ -55,6 +55,7 @@
 | R4 | 기간 안에 캠페인의 일자가 빠짐 | 경고 |
 | R5 | 캠페인 일 비용이 직전 7일 평균의 3배 이상. 앞선 날이 7일 다 있을 때만 판단. 같은 날 행이 중복이면 첫 행으로 계산, 직전 7일 평균이 0 이하이면 판단 안 함 | 경고, 요약에 언급 |
 | R6 | clicks > impressions | 차단 |
+| R7 | 신선도: DB now() - sources.last_ingested_at > expected_interval(기본 7일). 기준은 데이터 날짜가 아니라 업로드 시각. 업로드 기록이 없으면(null) 판단 안 함 | 경고. 검수 화면에 한 줄, /api/monitor가 Slack 알림 (같은 채널은 20시간에 1회) |
 
 ## 샘플 데이터 (sample-data/)
 
@@ -75,7 +76,9 @@
 - reports.status를 approved로 바꾸는 것은 role = admin만
 - 발행(publish)은 approved 상태에서만 가능
 
-테이블: workspaces, members(role: admin|member), uploads, ad_rows, check_results, reports(status: draft|approved|published), report_edits(보고 수정 이력, "승인 전 담당자가 고친 횟수" 측정용), runs(실행 로그: 실행, 상태, 에러. 3일차에 추가)
+테이블: workspaces, members(role: admin|member), uploads, ad_rows, check_results, reports(status: draft|approved|published), report_edits(보고 수정 이력, "승인 전 담당자가 고친 횟수" 측정용), runs(실행 로그: 실행, 상태, 에러. 3일차에 추가. kind: 발행 단계, alert, upload_check, draft, monitor), sources(채널별 channel, expected_interval, last_ingested_at. 멤버 조회, 쓰기는 service role과 업로드 경로의 DB 함수만)
+
+시각 원칙: 모든 기록 시각(report_edits.created_at, runs.started_at/finished_at, sources.last_ingested_at, reports.approved_at/published_at/updated_at)은 DB now(). BEFORE INSERT/UPDATE 트리거가 클라이언트·앱이 보낸 값을 덮어쓴다. 시각 비교(신선도, 멈춘 실행)도 DB에서 now()로 한다.
 
 로그인: Supabase Auth 이메일+비밀번호. 공개 데모용 admin, member 계정 2개를 두고, 비밀번호는 README에 쓰지 않고 따로 전달한다.
 
@@ -93,7 +96,7 @@
 
 ## 기술
 
-Next.js, Supabase (Postgres, RLS, Auth), Gemini API, Slack Incoming Webhook, Google Sheets API, Vercel
+Next.js, Supabase (Postgres, RLS, Auth), Gemini API, Slack Incoming Webhook, Google Sheets API, Vercel, Vercel Cron (1일 1회 /api/monitor: 신선도·멈춘 실행 감지 후 Slack 알림)
 
 ## 측정 (도입 전후 비교)
 
@@ -138,3 +141,6 @@ Next.js, Supabase (Postgres, RLS, Auth), Gemini API, Slack Incoming Webhook, Goo
 | 2026-12-23 | 수집: 파일 업로드만 → 파일 업로드 + 내장 테스트 세트 선택(데모용) | 검토자가 파일 없이 동작을 확인하도록 | 추가 |
 | 2026-12-23 | 숫자 대조: LLM이 숫자를 쓰고 코드가 대조 → LLM은 {{key}}만 쓰고 코드가 집계 JSON에서 채움, 원문 숫자·모르는 key는 반려 | AI가 틀릴 수 있는 자리를 처음부터 없애기 위해 | 보강 PR 1 |
 | 2026-12-23 | 발행 성공: Sheets API 성공 응답 → 시트를 다시 읽어 채널별 비용 합계가 집계와 같을 때만 성공 (runs.kind에 verify_sheets 추가) | API 성공 응답이 곧 값이 맞다는 뜻은 아니므로 | 보강 PR 2 |
+| 2026-12-23 | 검수 규칙에 R7 신선도(warn) 추가, sources 테이블(channel, expected_interval, last_ingested_at) 추가 | 데이터가 끊긴 것을 사람보다 먼저 알기 위해 | 보강 PR 3 |
+| 2026-12-23 | 기술: Cron 제외 → Vercel Cron 1일 1회 /api/monitor (신선도·멈춘 실행 감지 후 Slack 알림) | 아무도 앱을 열지 않으면 감지할 방법이 없으므로 | 보강 PR 3 |
+| 2026-12-23 | 시각: 일부 앱 시각 → 모든 기록 시각은 DB now(), 트리거가 클라이언트 값을 덮어씀 | 시각을 조작할 수 없게 하기 위해 | 보강 PR 3 |

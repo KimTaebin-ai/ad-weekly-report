@@ -27,6 +27,7 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// /api/monitor는 로그인 세션이 아니라 Authorization: Bearer ${CRON_SECRET}로 확인한다 (Vercel Cron). /login으로 보내지 않는다.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/monitor|.*\\.(?:svg|png|jpg|ico)$).*)"],
 };

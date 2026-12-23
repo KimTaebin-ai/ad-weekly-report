@@ -278,7 +278,7 @@ describe("runs RLS", () => {
     const id = await newReport("approved");
     const { error } = await adminClient
       .from("runs")
-      .insert({ workspace_id: ws.workspaceId, report_id: id, kind: "publish_slack", status: "succeeded", finished_at: new Date().toISOString() });
+      .insert({ workspace_id: ws.workspaceId, report_id: id, kind: "publish_slack", status: "succeeded" });
     expect(error).not.toBeNull();
     expect(await runsOf(id)).toEqual([]);
   });

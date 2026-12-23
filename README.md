@@ -28,11 +28,13 @@
         │
         ▼
  발행 (approved → published): Google Sheets 탭 → 탭 다시 읽어 채널별 비용 확인 → Slack 메시지, runs에 실행 로그, 실패 시 Slack 알림
+
+ 매일 1회 Vercel Cron → /api/monitor (Bearer CRON_SECRET): R7 신선도(채널별 마지막 업로드가 7일 넘음)와 15분 넘게 멈춘 실행 감지 → Slack 알림, runs(kind=monitor)에 기록
 ```
 
 ## 기술
 
-Next.js 16 (App Router, 서버 액션), Supabase (Postgres, RLS, Auth 이메일+비밀번호), Gemini API (기본 LLM), Slack Incoming Webhook, Google Sheets API (서비스 계정 JWT), Vercel. 테스트: Vitest (단위·통합), pgTAP (RLS), Playwright (e2e, 배포 스모크).
+Next.js 16 (App Router, 서버 액션), Supabase (Postgres, RLS, Auth 이메일+비밀번호), Gemini API (기본 LLM), Slack Incoming Webhook, Google Sheets API (서비스 계정 JWT), Vercel, Vercel Cron (/api/monitor). 테스트: Vitest (단위·통합), pgTAP (RLS), Playwright (e2e, 배포 스모크).
 
 ## 검수 규칙 (1단계, 코드)
 

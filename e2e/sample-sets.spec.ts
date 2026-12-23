@@ -35,6 +35,8 @@ test("'심어 둔 오류 4개' 세트 → R2 차단, R3·R4·R5 경고가 보인
   await expect(page.getByTestId("check-R3")).toContainText("경고");
   await expect(page.getByTestId("check-R4")).toContainText("경고");
   await expect(page.getByTestId("check-R5")).toContainText("경고");
+  // 오탐 0: 나머지 규칙과 R7(방금 업로드했으므로 신선함)은 통과
+  for (const id of ["R1", "R6", "R7"]) await expect(page.getByTestId(`check-${id}`)).toContainText("통과");
   await expect(page.getByTestId("draft-blocked")).toContainText("R2");
   await expect(page.getByRole("button", { name: "초안 생성" })).toBeDisabled();
 });
@@ -60,4 +62,9 @@ test("파일 첨부 모드가 기본이고, 테스트 세트 모드로 바꾸면
   await expect(page.getByLabel("네이버 CSV")).toBeVisible();
   await page.getByRole("radio", { name: "테스트 세트" }).check();
   await expect(page.getByLabel("네이버 CSV")).toHaveCount(0);
+});
+
+test("/api/monitor는 로그인 화면으로 보내지 않고, 토큰이 없으면 401", async ({ request }) => {
+  const res = await request.get("/api/monitor", { maxRedirects: 0 });
+  expect(res.status()).toBe(401);
 });
