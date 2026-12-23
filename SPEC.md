@@ -144,3 +144,4 @@ Next.js, Supabase (Postgres, RLS, Auth), Gemini API, Slack Incoming Webhook, Goo
 | 2026-12-23 | 검수 규칙에 R7 신선도(warn) 추가, sources 테이블(channel, expected_interval, last_ingested_at) 추가 | 데이터가 끊긴 것을 사람보다 먼저 알기 위해 | 보강 PR 3 |
 | 2026-12-23 | 기술: Cron 제외 → Vercel Cron 1일 1회 /api/monitor (신선도·멈춘 실행 감지 후 Slack 알림) | 아무도 앱을 열지 않으면 감지할 방법이 없으므로 | 보강 PR 3 |
 | 2026-12-23 | 시각: 일부 앱 시각 → 모든 기록 시각은 DB now(), 트리거가 클라이언트 값을 덮어씀 | 시각을 조작할 수 없게 하기 위해 | 보강 PR 3 |
+| 2026-12-23 | 채널 열 매핑: 코드 상수 → config/channels.json | 새 채널을 설정만 추가해서 받기 위해 | 보강 PR 4 |

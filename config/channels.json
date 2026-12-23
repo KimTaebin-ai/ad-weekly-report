@@ -1,0 +1,36 @@
+{
+  "naver": {
+    "columns": {
+      "date": "일자",
+      "campaign": "캠페인",
+      "impressions": "노출수",
+      "clicks": "클릭수",
+      "cost": "총비용(원)",
+      "conversions": "전환수",
+      "revenue": "전환매출액(원)"
+    }
+  },
+  "meta": {
+    "columns": {
+      "date": "Reporting starts",
+      "campaign": "Campaign name",
+      "impressions": "Impressions",
+      "clicks": "Link clicks",
+      "cost": "Amount spent (KRW)",
+      "conversions": "Purchases",
+      "revenue": "Purchases conversion value"
+    },
+    "sameDateColumns": ["Reporting ends"]
+  },
+  "google": {
+    "columns": {
+      "date": "Day",
+      "campaign": "Campaign",
+      "impressions": "Impr.",
+      "clicks": "Clicks",
+      "cost": "Cost",
+      "conversions": "Conversions",
+      "revenue": "Conv. value"
+    }
+  }
+}
