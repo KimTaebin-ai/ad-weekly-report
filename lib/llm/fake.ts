@@ -15,7 +15,6 @@ export class FakeAdapter implements LlmAdapter {
     if (!res) throw new Error(`FakeAdapter: 준비된 응답 ${this.responses.length}개를 다 썼습니다`);
     return {
       ...res,
-      numbers: res.numbers.map((n) => ({ ...n })),
       ...(res.mentions_r5_campaigns ? { mentions_r5_campaigns: [...res.mentions_r5_campaigns] } : {}),
     };
   }

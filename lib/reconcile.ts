@@ -1,4 +1,7 @@
 // SPEC "AI 2단계 검수" 숫자 대조 (2026-12-23 변경 이력 기준).
+// 보강 PR 1부터 LLM은 숫자를 쓰지 않고 {{key}}만 쓴다 (lib/placeholders.ts). 이 대조는 key를 채운 본문과
+// 채운 key의 항목 목록에 돌리는 안전망이다: 표기 코드가 집계값과 어긋나거나, LLM이 문장과 다른 key를
+// 고르면(네이버 문장에 메타 key 등) 본문 문맥 대조에서 반려된다.
 // 1) 목록 항목 {metric, scope, period, value, direction}마다 집계표의 같은 지표·범위·기간 값과만 대조하고,
 //    증감(change)은 방향도 대조한다.
 // 2) 초안 본문에서 정규식으로 뽑은 숫자는 모두 같은 값의 목록 항목과 짝이 맞아야 한다.
@@ -153,7 +156,11 @@ export type MismatchReason =
   | "body_only" // 본문 숫자와 같은 값의 항목이 없음
   | "context_mismatch" // 같은 값의 항목은 있지만 본문 문맥(지표·범위·기간·방향)과 맞는 항목이 없음
   | "list_only" // 항목 값이 본문에 없음
-  | "date_out_of_range";
+  | "date_out_of_range"
+  // 아래는 치환 전 LLM 원문 검수 (lib/placeholders.ts checkTemplate)
+  | "raw_number" // {{...}} 밖에 숫자를 직접 씀
+  | "unknown_key" // key 목록에 없는 key, 또는 짝이 맞지 않는 중괄호
+  | "direction_word"; // 증감 key 바로 뒤에 방향 낱말 (코드가 붙인다)
 
 export interface Mismatch {
   text: string;
@@ -468,7 +475,8 @@ function keyOf(t: NumberToken): string {
 
 const itemLabel = (x: NumberItem) => `${x.metric}/${x.scope}/${x.period}${x.direction ? `/${x.direction}` : ""}`;
 
-export function reconcile(table: WeeklyAggregate, out: SummaryOutput): ReconcileResult {
+/** out.numbers: 숫자 항목 목록 (보강 PR 1부터는 채운 key에서 코드가 만든다) */
+export function reconcile(table: WeeklyAggregate, out: { draft: string; numbers: NumberItem[] }): ReconcileResult {
   const mask = table.campaigns.map((c) => c.campaign);
   const body = extractNumbers(out.draft, mask);
 
@@ -545,13 +553,19 @@ export function describeMismatch(m: Mismatch): string {
     case "invalid_value":
       return `${where}: value에는 본문 표기 그대로 숫자 1개만 넣으세요`;
     case "body_only":
-      return `${where}: 숫자 목록에 같은 값의 항목이 없습니다`;
+      return `${where}: 숫자 목록(채운 key)에 같은 값의 항목이 없습니다`;
     case "context_mismatch":
-      return `${where}: 본문이 가리키는 지표·범위·기간·방향과 숫자 목록 항목이 맞지 않습니다 (${m.detail})`;
+      return `${where}: 본문이 가리키는 지표·범위·기간·방향과 숫자 항목(채운 key)이 맞지 않습니다. 문장에 맞는 key를 쓰세요 (${m.detail})`;
     case "list_only":
       return `${where}: 본문에 이 숫자가 없습니다`;
     case "date_out_of_range":
       return `${where}: 보고 기간 밖의 날짜입니다`;
+    case "raw_number":
+      return `원문의 "${m.text}": 숫자를 직접 썼습니다. 숫자·날짜는 모두 key 목록의 {{key}}로 쓰세요`;
+    case "unknown_key":
+      return `원문의 "${m.text}": key 목록에 없는 key입니다${m.detail ? ` (${m.detail})` : ""}. 목록에 있는 key만 {{key}} 형식으로 쓰세요`;
+    case "direction_word":
+      return `원문의 "${m.text}": 증감 key에는 "증가"/"감소"가 이미 들어 있습니다. 뒤에 방향 낱말을 쓰지 말고 "{{${m.detail}}}했습니다"처럼 쓰세요`;
   }
 }
 

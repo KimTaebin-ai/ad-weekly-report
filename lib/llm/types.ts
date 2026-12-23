@@ -33,7 +33,8 @@ export const ITEM_DIRECTIONS = ["increase", "decrease"] as const;
 export type ItemDirection = (typeof ITEM_DIRECTIONS)[number];
 
 /**
- * 초안에 쓴 숫자 1개 (SPEC: {지표, 범위, 기간, 값, 방향}).
+ * 숫자 1개 (지표, 범위, 기간, 값, 방향). 보강 PR 1부터 LLM이 내지 않고, 채운 {{key}}에서 코드가 만들어
+ * 숫자 대조 안전망(lib/reconcile.ts)에 넘긴다.
  * - scope: "total", 채널("naver" | "meta" | "google"), 캠페인 이름 (같은 이름이 여러 채널에 있으면 "naver/캠페인").
  *   r5_*는 캠페인 이름.
  * - period: this_week | prev_week | change(전주 대비). r5_*는 그날이 속한 주.
@@ -49,9 +50,11 @@ export interface NumberItem {
 }
 
 export interface SummaryOutput {
-  /** 한국어 요약 초안 (5줄 이내) */
+  /**
+   * 한국어 요약 원문 (5줄 이내). 숫자·날짜 자리는 {{key}}로 남긴다 (lib/placeholders.ts가 채운다).
+   * 원문에 숫자를 직접 쓰거나 모르는 key를 쓰면 반려된다.
+   */
   draft: string;
-  numbers: NumberItem[];
   /**
    * 검수 상태 필드 (SPEC "검수 상태 문구 대조"). 초안이 "차단 항목이 있다"고 썼으면 true.
    * 모델이 빠뜨리거나 형식이 틀리면 undefined로 두고 reconcileStatus에서 반려해 재생성한다.
@@ -71,57 +74,23 @@ export const SUMMARY_JSON_SCHEMA = {
   type: "object",
   properties: {
     draft: { type: "string" },
-    numbers: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          metric: { type: "string", enum: [...ITEM_METRICS] },
-          scope: { type: "string" },
-          period: { type: "string", enum: [...ITEM_PERIODS] },
-          value: { type: "string" },
-          direction: { type: "string", enum: [...ITEM_DIRECTIONS] },
-        },
-        required: ["metric", "scope", "period", "value"],
-      },
-    },
     mentions_block: { type: "boolean" },
     mentions_r5_campaigns: { type: "array", items: { type: "string" } },
   },
-  required: ["draft", "numbers", "mentions_block", "mentions_r5_campaigns"],
+  required: ["draft", "mentions_block", "mentions_r5_campaigns"],
 } as const;
 
-const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && list.includes(v as T);
-
-/** 모델 응답 JSON을 SummaryOutput으로 검증한다. 형식이 틀리면 에러. */
+/** 모델 응답 JSON을 SummaryOutput으로 검증한다. 형식이 틀리면 에러. (예전 numbers 필드가 와도 무시한다) */
 export function parseSummaryOutput(raw: unknown): SummaryOutput {
   const obj = (typeof raw === "string" ? JSON.parse(raw) : raw) as {
     draft?: unknown;
-    numbers?: unknown;
     mentions_block?: unknown;
     mentions_r5_campaigns?: unknown;
   } | null;
-  if (!obj || typeof obj.draft !== "string" || !Array.isArray(obj.numbers)) {
-    throw new Error("모델 응답이 {draft: string, numbers: NumberItem[]} 형식이 아닙니다");
+  if (!obj || typeof obj.draft !== "string") {
+    throw new Error("모델 응답이 {draft: string, ...} 형식이 아닙니다");
   }
-  const numbers = obj.numbers.map((n: unknown, i: number): NumberItem => {
-    const x = n as Record<string, unknown>;
-    if (
-      !x ||
-      typeof x.metric !== "string" ||
-      typeof x.scope !== "string" ||
-      !isOneOf(ITEM_PERIODS, x.period) ||
-      typeof x.value !== "string" ||
-      (x.direction !== undefined && x.direction !== null && !isOneOf(ITEM_DIRECTIONS, x.direction))
-    ) {
-      throw new Error(`모델 응답 numbers[${i}] 형식이 틀립니다: ${JSON.stringify(n)}`);
-    }
-    // 목록에 없는 metric(예: 예전 check_count)도 여기서는 받아 두고, 대조에서 unknown_metric으로 반려해 재생성하게 한다
-    const item: NumberItem = { metric: x.metric as ItemMetric, scope: x.scope, period: x.period, value: x.value };
-    if (isOneOf(ITEM_DIRECTIONS, x.direction)) item.direction = x.direction;
-    return item;
-  });
-  const out: SummaryOutput = { draft: obj.draft, numbers };
+  const out: SummaryOutput = { draft: obj.draft };
   // 검수 상태 필드는 형식이 틀려도 여기서 에러를 내지 않는다. 비워 두면 reconcileStatus가 반려해 재생성한다
   if (typeof obj.mentions_block === "boolean") out.mentions_block = obj.mentions_block;
   const r5 = obj.mentions_r5_campaigns;
