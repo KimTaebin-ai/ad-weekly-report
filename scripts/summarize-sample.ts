@@ -1,6 +1,6 @@
 // npm run summarize:sample              → sample-data (원본: R2 차단 있음)
 // npm run summarize:sample -- --fixtures → tests/fixtures (meta R2 수정: 차단 0건)
-// 집계 → 실제 Gemini 1회 호출 → 초안, 숫자 목록, 숫자 대조와 검수 상태 문구 대조 결과 출력.
+// 집계 → 실제 Gemini 1회 호출 → LLM 원문({{key}}), 치환 결과, 원문 검수·숫자 대조 안전망·검수 상태 문구 대조 결과 출력.
 // 키는 worktree 루트의 .env.local에서만 읽고, 출력하지 않는다.
 
 import { existsSync, readFileSync } from "node:fs";
@@ -10,7 +10,8 @@ import { runChecks } from "../lib/checks";
 import { GeminiAdapter } from "../lib/llm/gemini";
 import { MAX_DRAFT_LINES, MIN_DRAFT_LINES } from "../lib/llm/prompt";
 import { normalize, sourceCostTotal, type AdRow, type Channel } from "../lib/normalize";
-import { describeMismatch, describeStatusMismatch, expectedStatus, reconcile, reconcileStatus } from "../lib/reconcile";
+import { describeMismatch, expectedStatus } from "../lib/reconcile";
+import { summarize } from "../lib/summarize";
 
 const ROOT = join(__dirname, "..");
 const ENV_FILE = join(ROOT, ".env.local");
@@ -46,29 +47,28 @@ async function main() {
   console.log(`검수: 차단 ${expected.blockExists ? "있음" : "0건"}, R5 경고 [${expected.r5Campaigns.join(", ")}]`);
   console.log(`기간: 전주 ${table.prevWeek.start}~${table.prevWeek.end}, 이번 주 ${table.thisWeek.start}~${table.thisWeek.end}`);
 
-  const out = await llm.generate({ aggregate: table }); // 실제 호출 1회
-  const result = reconcile(table, out);
-  const status = reconcileStatus(table, out);
-  const lines = out.draft.split(/\r?\n/).filter((l) => l.trim() !== "").length;
+  // 실제 호출 1회 (재생성 0회): 원문 검수 → key 채우기 → 숫자 대조 안전망 → 검수 상태 문구 대조
+  const result = await summarize(table, llm, { maxRegenerations: 0 });
+  const a = result.attempts[0];
+  const lines = a.draft.split(/\r?\n/).filter((l) => l.trim() !== "").length;
 
-  console.log("\n[초안]");
-  console.log(out.draft);
+  console.log("\n[LLM 원문]");
+  console.log(a.template);
+  console.log("\n[치환 결과]");
+  console.log(a.draft);
   const lineOk = lines >= MIN_DRAFT_LINES && lines <= MAX_DRAFT_LINES;
   console.log(`\n[줄 수] ${lines}줄 (${lineOk ? `${MIN_DRAFT_LINES}~${MAX_DRAFT_LINES}줄 안` : `${MIN_DRAFT_LINES}~${MAX_DRAFT_LINES}줄 밖`})`);
-  console.log(`[전주 대비] ${/전주|지난\s?주/.test(out.draft) ? "있음" : "없음"} (change 항목 ${out.numbers.filter((n) => n.period === "change").length}개)`);
-  console.log(`[R5 언급] ${table.r5.every((f) => out.draft.includes(f.campaign)) ? "있음" : "없음"}`);
-  console.log("\n[숫자 목록]");
-  for (const n of out.numbers) {
+  console.log(`[전주 대비] ${/전주|지난\s?주/.test(a.draft) ? "있음" : "없음"} (change key ${a.numbers.filter((n) => n.period === "change").length}개)`);
+  console.log(`[R5 언급] ${table.r5.every((f) => a.draft.includes(f.campaign)) ? "있음" : "없음"}`);
+  console.log("\n[채운 key의 숫자 항목]");
+  for (const n of a.numbers) {
     console.log(`- ${n.value}  ${n.metric} / ${n.scope} / ${n.period}${n.direction ? ` / ${n.direction}` : ""}`);
   }
-  console.log("\n[본문에서 뽑은 숫자]");
-  console.log(result.body.map((t) => `${t.text}(${t.kind})`).join(", "));
-  console.log(`\n[검수 상태 필드] mentions_block: ${out.mentions_block}, mentions_r5_campaigns: ${JSON.stringify(out.mentions_r5_campaigns)}`);
-  console.log(`\n[숫자 대조] ${result.ok ? "통과" : "반려"}`);
-  for (const m of result.mismatches) console.log(`- ${describeMismatch(m)}`);
-  console.log(`[검수 상태 문구 대조] ${status.length === 0 ? "통과" : "반려"}`);
-  for (const m of status) console.log(`- ${describeStatusMismatch(m)}`);
-  console.log(`\n[대조 결과] ${result.ok && status.length === 0 ? "통과" : "반려"}`);
+  console.log(`\n[원문 검수 + 숫자 대조 안전망] ${a.mismatches.length === 0 ? "통과" : "반려"}`);
+  for (const m of a.mismatches) console.log(`- ${describeMismatch(m)}`);
+  console.log(`[형식·검수 상태 문구 대조] ${a.issues.length === 0 ? "통과" : "반려"}`);
+  for (const s of a.issues) console.log(`- ${s}`);
+  console.log(`\n[대조 결과] ${result.status === "ok" ? "통과" : "반려"}`);
 }
 
 main().catch((e: unknown) => {
