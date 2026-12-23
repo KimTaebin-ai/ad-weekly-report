@@ -554,3 +554,150 @@ export function describeMismatch(m: Mismatch): string {
       return `${where}: 보고 기간 밖의 날짜입니다`;
   }
 }
+
+// ---------- 검수 상태 문구 대조 ----------
+// SPEC "검수 상태 문구 대조": 차단(block) 0건인데 차단이 있다고 쓰거나, 차단이 있는데 없다고 쓰면 반려.
+// R5 경고가 있는데 언급이 없거나, R5 경고가 없는데 이상치를 언급해도 반려.
+// reconcile()(숫자 대조)과 따로 돌린다. 숫자 대조 동작은 바꾸지 않는다.
+//
+// 두 가지를 모두 실제 검수 결과와 대조한다.
+// 1) 모델이 낸 필드: mentions_block(boolean), mentions_r5_campaigns(string[]). 없거나 형식이 틀려도 반려
+// 2) 본문 낱말: 키워드가 나온 "구절"이 긍정(있다고 씀)인지 부정(없다고 씀)인지 본다.
+//    - 구절 = 키워드부터 문장 끝(. ! ? 줄바꿈, 숫자 사이 소수점은 제외) 또는 연결 어미(지만, 으나, 는데, 으며, 하며, 이며, 면서, "고 ")까지
+//    - 구절 안에 부정 낱말(없, 않, 아니, 0건, 통과)이 있으면 부정, 없으면 긍정
+//    - 캠페인 이름은 먼저 가린다 (이름 안의 낱말을 키워드로 보지 않게)
+// 판단:
+//    - 차단 0건: 긍정 차단 구절이 하나라도 있으면 반려. 부정 구절("차단 항목은 없습니다")과 언급 없음은 통과
+//    - 차단 있음: 긍정 차단 구절이 없으면 반려 ("차단 없음"만 쓴 경우 포함)
+//    - R5 있음: R5 캠페인 이름이 모두 본문에 있고, 긍정 R5 구절이 하나 이상 있어야 통과
+//    - R5 없음: 긍정 R5 구절이 하나라도 있으면 반려
+
+export const BLOCK_KEYWORDS = ["차단"] as const;
+export const R5_KEYWORDS = ["R5", "급증", "급등", "폭증", "이상치", "비정상"] as const;
+const NEGATION_RE = /없|않|아니|(?<!\d)0건|통과/;
+const CLAUSE_END_RE = /\.(?!\d)|[!?\n]|지만|으나|는데|으며|하며|이며|면서|고[\s,]/;
+
+export type StatusMismatchReason =
+  | "status_field_missing"
+  | "block_field_wrong"
+  | "block_claimed_but_none"
+  | "block_missing"
+  | "r5_field_wrong"
+  | "r5_missing"
+  | "r5_claimed_but_none";
+
+export interface StatusMismatch {
+  reason: StatusMismatchReason;
+  /** 문제가 된 본문 줄, 필드 이름, 또는 "필드 값 / 실제 값" */
+  detail?: string;
+}
+
+interface KeywordClause {
+  keyword: string;
+  clause: string;
+  /** 본문 줄 번호 (0부터) */
+  lineIndex: number;
+  negated: boolean;
+}
+
+function keywordClauses(text: string, keywords: readonly string[]): KeywordClause[] {
+  const found: KeywordClause[] = [];
+  text.split(/\r?\n/).forEach((line, lineIndex) => {
+    for (const keyword of keywords) {
+      for (let i = line.indexOf(keyword); i !== -1; i = line.indexOf(keyword, i + keyword.length)) {
+        const rest = line.slice(i + keyword.length);
+        const end = CLAUSE_END_RE.exec(rest);
+        const clause = keyword + (end ? rest.slice(0, end.index + end[0].length) : rest);
+        found.push({ keyword, clause, lineIndex, negated: NEGATION_RE.test(clause) });
+      }
+    }
+  });
+  return found;
+}
+
+/** 검수 결과에서 기대하는 상태: 차단 1건 이상 여부, R5 경고 캠페인 이름 */
+export function expectedStatus(table: WeeklyAggregate) {
+  return {
+    blockExists: table.checks.some((c) => c.level === "block" && c.count > 0),
+    r5Campaigns: [...new Set(table.r5.map((f) => f.campaign))],
+  };
+}
+
+export function reconcileStatus(table: WeeklyAggregate, out: SummaryOutput): StatusMismatch[] {
+  const expected = expectedStatus(table);
+  const found: StatusMismatch[] = [];
+
+  // 캠페인 이름을 같은 길이의 공백으로 가린 본문 (줄 구조 유지)
+  let masked = out.draft;
+  for (const name of [...new Set(table.campaigns.map((c) => c.campaign))].sort((a, b) => b.length - a.length)) {
+    if (name) masked = masked.split(name).join(" ".repeat(name.length));
+  }
+
+  // 1) 필드
+  if (typeof out.mentions_block !== "boolean") {
+    found.push({ reason: "status_field_missing", detail: "mentions_block" });
+  }
+  const r5Field = out.mentions_r5_campaigns;
+  if (!Array.isArray(r5Field) || !r5Field.every((c) => typeof c === "string")) {
+    found.push({ reason: "status_field_missing", detail: "mentions_r5_campaigns" });
+  }
+  if (typeof out.mentions_block === "boolean" && out.mentions_block !== expected.blockExists) {
+    found.push({ reason: "block_field_wrong", detail: `mentions_block: ${out.mentions_block} / 실제 차단 ${expected.blockExists ? "있음" : "0건"}` });
+  }
+  if (Array.isArray(r5Field)) {
+    const got = new Set(r5Field);
+    const want = new Set(expected.r5Campaigns);
+    if (got.size !== want.size || [...want].some((c) => !got.has(c))) {
+      found.push({
+        reason: "r5_field_wrong",
+        detail: `mentions_r5_campaigns: [${r5Field.join(", ")}] / 실제 R5 경고: [${expected.r5Campaigns.join(", ")}]`,
+      });
+    }
+  }
+
+  // 2) 본문 낱말 (가린 본문에서 찾고, 사유에는 원래 줄을 보여 준다)
+  const lines = out.draft.split(/\r?\n/);
+  const original = (c: KeywordClause) => lines[c.lineIndex].trim();
+
+  const block = keywordClauses(masked, BLOCK_KEYWORDS);
+  const blockPos = block.filter((c) => !c.negated);
+  if (!expected.blockExists && blockPos.length > 0) {
+    found.push({ reason: "block_claimed_but_none", detail: original(blockPos[0]) });
+  }
+  if (expected.blockExists && blockPos.length === 0) {
+    found.push({ reason: "block_missing", detail: block.length > 0 ? original(block[0]) : undefined });
+  }
+
+  const r5 = keywordClauses(masked, R5_KEYWORDS);
+  const r5Pos = r5.filter((c) => !c.negated);
+  if (expected.r5Campaigns.length > 0) {
+    const missing = expected.r5Campaigns.filter((c) => !out.draft.includes(c));
+    if (missing.length > 0 || r5Pos.length === 0) {
+      found.push({ reason: "r5_missing", detail: expected.r5Campaigns.join(", ") });
+    }
+  } else if (r5Pos.length > 0) {
+    found.push({ reason: "r5_claimed_but_none", detail: original(r5Pos[0]) });
+  }
+
+  return found;
+}
+
+/** 검수 상태 반려 사유를 재생성 프롬프트와 화면에 쓸 문장으로 바꾼다. */
+export function describeStatusMismatch(m: StatusMismatch): string {
+  switch (m.reason) {
+    case "status_field_missing":
+      return `${m.detail} 필드가 없거나 형식이 틀립니다 (mentions_block: true/false, mentions_r5_campaigns: R5 경고로 언급한 캠페인 이름 배열)`;
+    case "block_field_wrong":
+      return `검수 상태 필드가 실제와 다릅니다 (${m.detail}). 집계표 status.blockExists 값을 그대로 쓰세요`;
+    case "block_claimed_but_none":
+      return `차단 항목은 0건인데 본문이 차단이 있다고 씁니다: "${m.detail}". 차단을 언급하려면 "차단 항목은 없습니다"처럼 쓰세요`;
+    case "block_missing":
+      return `차단 항목이 있는데 본문에 "발행 전 확인이 필요한 차단 항목이 있다"는 문장이 없습니다${m.detail ? `: "${m.detail}"` : ""}`;
+    case "r5_field_wrong":
+      return `R5 경고 필드가 실제와 다릅니다 (${m.detail}). 집계표 status.r5Campaigns 값을 그대로 쓰세요`;
+    case "r5_missing":
+      return `R5(일 비용 급증) 경고가 있는데 본문에 언급이 없습니다. ${m.detail} 캠페인 이름과 "급증"을 넣어 한 줄로 쓰세요`;
+    case "r5_claimed_but_none":
+      return `R5(일 비용 급증) 경고가 없는데 본문이 급증·이상치를 언급합니다: "${m.detail}". ${R5_KEYWORDS.slice(1).join("·")}은 R5 경고에만 쓰세요`;
+  }
+}

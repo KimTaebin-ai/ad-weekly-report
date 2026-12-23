@@ -52,6 +52,13 @@ export interface SummaryOutput {
   /** 한국어 요약 초안 (5줄 이내) */
   draft: string;
   numbers: NumberItem[];
+  /**
+   * 검수 상태 필드 (SPEC "검수 상태 문구 대조"). 초안이 "차단 항목이 있다"고 썼으면 true.
+   * 모델이 빠뜨리거나 형식이 틀리면 undefined로 두고 reconcileStatus에서 반려해 재생성한다.
+   */
+  mentions_block?: boolean;
+  /** 초안에서 R5(일 비용 급증) 경고로 언급한 캠페인 이름 */
+  mentions_r5_campaigns?: string[];
 }
 
 export interface LlmAdapter {
@@ -78,15 +85,22 @@ export const SUMMARY_JSON_SCHEMA = {
         required: ["metric", "scope", "period", "value"],
       },
     },
+    mentions_block: { type: "boolean" },
+    mentions_r5_campaigns: { type: "array", items: { type: "string" } },
   },
-  required: ["draft", "numbers"],
+  required: ["draft", "numbers", "mentions_block", "mentions_r5_campaigns"],
 } as const;
 
 const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && list.includes(v as T);
 
 /** 모델 응답 JSON을 SummaryOutput으로 검증한다. 형식이 틀리면 에러. */
 export function parseSummaryOutput(raw: unknown): SummaryOutput {
-  const obj = (typeof raw === "string" ? JSON.parse(raw) : raw) as { draft?: unknown; numbers?: unknown } | null;
+  const obj = (typeof raw === "string" ? JSON.parse(raw) : raw) as {
+    draft?: unknown;
+    numbers?: unknown;
+    mentions_block?: unknown;
+    mentions_r5_campaigns?: unknown;
+  } | null;
   if (!obj || typeof obj.draft !== "string" || !Array.isArray(obj.numbers)) {
     throw new Error("모델 응답이 {draft: string, numbers: NumberItem[]} 형식이 아닙니다");
   }
@@ -107,5 +121,10 @@ export function parseSummaryOutput(raw: unknown): SummaryOutput {
     if (isOneOf(ITEM_DIRECTIONS, x.direction)) item.direction = x.direction;
     return item;
   });
-  return { draft: obj.draft, numbers };
+  const out: SummaryOutput = { draft: obj.draft, numbers };
+  // 검수 상태 필드는 형식이 틀려도 여기서 에러를 내지 않는다. 비워 두면 reconcileStatus가 반려해 재생성한다
+  if (typeof obj.mentions_block === "boolean") out.mentions_block = obj.mentions_block;
+  const r5 = obj.mentions_r5_campaigns;
+  if (Array.isArray(r5) && r5.every((c) => typeof c === "string")) out.mentions_r5_campaigns = r5;
+  return out;
 }
