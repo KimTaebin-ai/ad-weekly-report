@@ -108,6 +108,14 @@ describe("수정 이력", () => {
     expect(report!.body).toBe("고친 본문");
   });
 
+  it("textarea가 보내는 \\r\\n 줄바꿈만 다른 저장은 수정으로 세지 않는다", async () => {
+    const id = await newDraft("첫 줄\n둘째 줄");
+    session.client = memberClient;
+    expect(await saveReportBody(id, "첫 줄\r\n둘째 줄")).toEqual({ ok: true });
+    const { count } = await svc.from("report_edits").select("id", { count: "exact", head: true }).eq("report_id", id);
+    expect(count).toBe(0);
+  });
+
   it("승인된 보고는 본문을 고칠 수 없다", async () => {
     const id = await newDraft("승인 전 본문");
     session.client = adminClient;
