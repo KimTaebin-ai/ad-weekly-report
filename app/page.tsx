@@ -24,7 +24,7 @@ export default async function Home() {
       <section className="card">
         <h1 style={{ marginBottom: 4 }}>CSV 업로드</h1>
         <p className="muted" style={{ marginBottom: 12 }}>
-          네이버·메타·구글 광고 관리자에서 내려받은 일 단위 CSV 3개를 올리면 검수(R1~R6) 결과를 보여 줍니다.
+          네이버·메타·구글 광고 관리자에서 내려받은 일 단위 CSV 3개를 올리면 검수(R1~R6) 결과를 보여 줍니다. 파일이 없으면 내장 테스트 세트로 바로 실행해 볼 수 있습니다.
         </p>
         <UploadForm />
       </section>
