@@ -27,7 +27,7 @@
  담당자 수정 (report_edits에 이력) ──▶ admin 승인 (draft → approved)
         │
         ▼
- 발행 (approved → published): Google Sheets 탭 + Slack 메시지, runs에 실행 로그, 실패 시 Slack 알림
+ 발행 (approved → published): Google Sheets 탭 → 탭 다시 읽어 채널별 비용 확인 → Slack 메시지, runs에 실행 로그, 실패 시 Slack 알림
 ```
 
 ## 기술

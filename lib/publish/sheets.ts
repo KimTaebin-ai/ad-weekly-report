@@ -1,5 +1,6 @@
 // Google Sheets API 클라이언트. 서비스 계정 JWT(RS256)를 node:crypto로 직접 서명해 토큰을 받는다 (googleapis 의존성 없음).
 // 탭 1개를 batchUpdate 한 번(addSheet + appendCells)으로 만들어, 반쯤 만든 탭이 남지 않게 한다.
+// 쓴 뒤에는 values GET으로 그 탭을 다시 읽어 확인한다 (readTab, verify.ts).
 // 에러 메시지에 토큰·키를 넣지 않는다.
 import { createSign, randomInt } from "node:crypto";
 import type { FetchLike } from "./slack";
@@ -79,6 +80,19 @@ export function createGoogleSheetsClient(opts: { email: string; privateKey: stri
         signal: AbortSignal.timeout(20_000),
       });
       if (!res.ok) throw new Error(`Sheets 응답 ${res.status}: ${await errorText(res)}`);
+    },
+
+    async readTab(title) {
+      const access = await token();
+      // A1 표기: 탭 이름을 작은따옴표로 감싸고, 이름 안의 작은따옴표는 두 번 쓴다. 범위 없이 탭 이름만 주면 탭 전체
+      const range = encodeURIComponent(`'${title.replace(/'/g, "''")}'`);
+      const res = await fetchImpl(
+        `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(opts.sheetId)}/values/${range}?valueRenderOption=UNFORMATTED_VALUE`,
+        { method: "GET", headers: { Authorization: `Bearer ${access}` }, signal: AbortSignal.timeout(20_000) },
+      );
+      if (!res.ok) throw new Error(`Sheets 응답 ${res.status}: ${await errorText(res)}`);
+      const j = (await res.json()) as { values?: SheetCell[][] };
+      return j.values ?? [];
     },
   };
 }

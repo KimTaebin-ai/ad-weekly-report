@@ -1,6 +1,6 @@
 "use server";
 
-// 발행: Google Sheets 탭 1개 + Slack 메시지 1건 → 둘 다 성공하면 reports.status = published.
+// 발행: Google Sheets 탭 1개 → 그 탭 다시 읽어 확인 → Slack 메시지 1건 → 모두 성공하면 reports.status = published.
 // 권한 3중: 화면(approved이고 admin일 때만 버튼), 이 서버 액션(역할·상태 확인), DB(approved→published만 허용 + admin만 발행 트리거).
 // runs(실행 로그)는 service role로만 쓴다. 상태 변경은 사용자 세션으로 해서 DB 트리거가 admin을 다시 확인한다.
 
