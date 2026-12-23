@@ -11,3 +11,8 @@ next-env.d.ts
 npm-debug.log*
 supabase/.temp/
 supabase/.branches/
+
+# playwright
+/test-results/
+/playwright-report/
+/e2e/.auth/
