@@ -16,7 +16,7 @@
 
 import type { Block, WeekMetrics, WeeklyAggregate } from "./aggregate";
 import type { Channel } from "./normalize";
-import type { ItemDirection, ItemMetric, NumberItem, SummaryOutput } from "./llm/types";
+import { ITEM_METRICS, type ItemDirection, type ItemMetric, type NumberItem, type SummaryOutput } from "./llm/types";
 
 export type TokenKind =
   | "won" // 1,234원
@@ -146,6 +146,7 @@ export type MismatchReason =
   | "not_in_table" // 항목 값이 같은 지표·범위·기간 집계값과 다름
   | "wrong_direction" // 증감 방향이 실제와 반대
   | "missing_direction" // 증감 항목에 방향이 없음
+  | "unknown_metric" // 목록에 없는 지표 (예: 검수 건수 check_count. 검수 결과는 숫자 없이 말로 쓴다)
   | "unknown_scope" // 범위를 집계표에서 찾을 수 없음 (또는 여러 채널에 같은 캠페인 이름)
   | "unit_mismatch" // 지표·기간에 맞지 않는 단위 (예: CTR을 원으로)
   | "invalid_value" // 항목 value에 숫자가 정확히 1개가 아님
@@ -283,6 +284,7 @@ function weekOf(table: WeeklyAggregate, date: string): "this_week" | "prev_week"
 }
 
 function checkItem(table: WeeklyAggregate, item: NumberItem, t: NumberToken): Check {
+  if (!ITEM_METRICS.includes(item.metric)) return { ok: false, reason: "unknown_metric" };
   // R5 상세: scope는 캠페인, period는 그날이 속한 주
   if (item.metric === "r5_cost" || item.metric === "r5_prev7_avg" || item.metric === "r5_ratio") {
     const scopes = resolveScope(table, item.scope).filter((s) => s.id.startsWith("cp:"));
@@ -296,14 +298,6 @@ function checkItem(table: WeeklyAggregate, item: NumberItem, t: NumberToken): Ch
     });
     if (item.metric !== "r5_ratio" && moneyEq(t, 0) === null) return { ok: false, reason: "unit_mismatch", scopeId: id };
     return hit ? { ok: true, scopeId: id } : { ok: false, reason: "not_in_table", scopeId: id };
-  }
-
-  if (item.metric === "check_count") {
-    const c = table.checks.find((x) => x.id === item.scope.trim().toUpperCase());
-    if (!c) return { ok: false, reason: "unknown_scope" };
-    const eq = countEq(t, c.count);
-    if (eq === null) return { ok: false, reason: "unit_mismatch" };
-    return eq ? { ok: true, scopeId: `check:${c.id}` } : { ok: false, reason: "not_in_table" };
   }
 
   const scopes = resolveScope(table, item.scope);
@@ -455,10 +449,10 @@ function bodyContexts(table: WeeklyAggregate, draft: string, tokens: NumberToken
 
 function fitsContext(ctx: Context, item: NumberItem, scopeId: ScopeId | undefined): boolean {
   if (ctx.metrics && !ctx.metrics.includes(item.metric)) return false;
-  if (ctx.scopes && item.metric !== "check_count" && (!scopeId || !ctx.scopes.includes(scopeId))) return false;
+  if (ctx.scopes && (!scopeId || !ctx.scopes.includes(scopeId))) return false;
   if (item.period === "change") {
     if (ctx.direction && item.direction && ctx.direction !== item.direction) return false;
-  } else if (ctx.period && item.metric !== "check_count" && ctx.period !== item.period) {
+  } else if (ctx.period && ctx.period !== item.period) {
     return false;
   }
   return true;
@@ -542,6 +536,8 @@ export function describeMismatch(m: Mismatch): string {
       return `${where}: 증감 방향이 실제와 반대입니다`;
     case "missing_direction":
       return `${where}: 증감(change) 항목에 direction이 없습니다`;
+    case "unknown_metric":
+      return `${where}: 쓸 수 없는 metric입니다. 검수 결과는 숫자 없이 말로 쓰고 숫자 목록에 넣지 마세요`;
     case "unknown_scope":
       return `${where}: scope를 집계표에서 찾을 수 없습니다 (total, 채널 키, 캠페인 이름 중 하나)`;
     case "unit_mismatch":

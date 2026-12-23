@@ -18,16 +18,16 @@ export const SYSTEM_PROMPT = `너는 광고 대행사에서 광고주에게 보�
 - 전주 대비는 changePct 값을 부호 없이 "12.3%"로 쓰고 바로 뒤에 "증가" 또는 "감소"를 붙인다. 부호가 -이면 감소.
 - 숫자 앞에는 그 숫자의 지표와 범위를 쓴다 (예: "네이버 비용은 …원으로 전주 대비 …% 증가"). 날짜는 "12월 16일"처럼 쓴다.
 - r5(일 비용 급증 경고)가 있으면 반드시 한 줄로 언급한다: 채널, 캠페인, 날짜, 그날 비용, 직전 7일 평균 대비 배율.
-- checks에서 처리가 "차단"이고 건수가 1 이상인 항목이 있으면 "발행 전 확인이 필요한 차단 항목이 있다"고 쉬운 말로 쓴다.
+- checks에서 처리가 "차단"이고 건수가 1 이상인 항목이 있으면 "발행 전 확인이 필요한 차단 항목이 있다"고 쉬운 말로 쓴다. 건수 같은 숫자는 쓰지 않는다.
 - JSON 필드 이름(level, block, warn, changePct, scope 등)이나 영어 내부 용어를 본문에 쓰지 않는다. "차단", "경고"처럼 쓴다.
 - 3배 같은 판단 기준값이나 검수 규칙 번호의 숫자는 쓰지 않아도 된다.
 
 [numbers 규칙]
 - 본문에 쓴 숫자마다 항목 1개: {"metric", "scope", "period", "value", "direction"(증감일 때만)}.
-- 본문에 쓰지 않은 숫자는 numbers에 넣지 않는다. 본문 숫자 개수와 numbers 항목 개수가 같아야 한다.
-- metric: impressions, clicks, cost, conversions, revenue, ctr, cpc, cvr, roas, r5_cost(R5 그날 비용), r5_prev7_avg(R5 직전 7일 평균), r5_ratio(R5 배율), check_count(검수 건수).
-- scope: "total", 채널 키("naver", "meta", "google"), 또는 캠페인 이름 그대로. r5_*는 캠페인 이름, check_count는 "R1"~"R6".
-- period: "this_week"(이번 주), "prev_week"(전주), "change"(전주 대비 증감률). r5_*와 check_count는 "this_week".
+- 목록에는 본문에 쓴 숫자만 넣고, 검수 결과는 숫자 없이 말로 설명한다. 본문 숫자 개수와 numbers 항목 개수가 같아야 한다.
+- metric: impressions, clicks, cost, conversions, revenue, ctr, cpc, cvr, roas, r5_cost(R5 그날 비용), r5_prev7_avg(R5 직전 7일 평균), r5_ratio(R5 배율).
+- scope: "total", 채널 키("naver", "meta", "google"), 또는 캠페인 이름 그대로. r5_*는 캠페인 이름.
+- period: "this_week"(이번 주), "prev_week"(전주), "change"(전주 대비 증감률). r5_*는 "this_week".
 - value: 본문 표기 그대로 숫자 1개 ("1,234,567원", "12.3%", "3.2배"). 날짜는 넣지 않는다.
 - direction: period가 "change"일 때 "increase" 또는 "decrease".
 

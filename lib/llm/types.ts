@@ -9,7 +9,7 @@ export interface SummaryRequest {
   rejection?: string[];
 }
 
-/** 집계표 지표 + R5 상세(r5_*) + 검수 건수 */
+/** 집계표 지표 + R5 상세(r5_*). 검수 결과는 숫자 없이 말로 쓰므로 검수 건수 지표는 없다 (오너 결정) */
 export const ITEM_METRICS = [
   "impressions",
   "clicks",
@@ -23,7 +23,6 @@ export const ITEM_METRICS = [
   "r5_cost",
   "r5_prev7_avg",
   "r5_ratio",
-  "check_count",
 ] as const;
 export type ItemMetric = (typeof ITEM_METRICS)[number];
 
@@ -36,8 +35,8 @@ export type ItemDirection = (typeof ITEM_DIRECTIONS)[number];
 /**
  * 초안에 쓴 숫자 1개 (SPEC: {지표, 범위, 기간, 값, 방향}).
  * - scope: "total", 채널("naver" | "meta" | "google"), 캠페인 이름 (같은 이름이 여러 채널에 있으면 "naver/캠페인").
- *   r5_*는 캠페인, check_count는 규칙 ID("R1"~"R6").
- * - period: this_week | prev_week | change(전주 대비). r5_*, check_count는 this_week.
+ *   r5_*는 캠페인 이름.
+ * - period: this_week | prev_week | change(전주 대비). r5_*는 그날이 속한 주.
  * - value: 본문 표기 그대로 ("1,234원", "12.3%", "3.2배"). change일 때 "%"는 증감률, "%p"는 비율 지표 차이, 금액·개수는 차이.
  * - direction: change일 때 필수.
  */
@@ -95,7 +94,7 @@ export function parseSummaryOutput(raw: unknown): SummaryOutput {
     const x = n as Record<string, unknown>;
     if (
       !x ||
-      !isOneOf(ITEM_METRICS, x.metric) ||
+      typeof x.metric !== "string" ||
       typeof x.scope !== "string" ||
       !isOneOf(ITEM_PERIODS, x.period) ||
       typeof x.value !== "string" ||
@@ -103,7 +102,8 @@ export function parseSummaryOutput(raw: unknown): SummaryOutput {
     ) {
       throw new Error(`모델 응답 numbers[${i}] 형식이 틀립니다: ${JSON.stringify(n)}`);
     }
-    const item: NumberItem = { metric: x.metric, scope: x.scope, period: x.period, value: x.value };
+    // 목록에 없는 metric(예: 예전 check_count)도 여기서는 받아 두고, 대조에서 unknown_metric으로 반려해 재생성하게 한다
+    const item: NumberItem = { metric: x.metric as ItemMetric, scope: x.scope, period: x.period, value: x.value };
     if (isOneOf(ITEM_DIRECTIONS, x.direction)) item.direction = x.direction;
     return item;
   });
