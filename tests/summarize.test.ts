@@ -3,7 +3,8 @@ import { aggregate } from "@/lib/aggregate";
 import { FakeAdapter } from "@/lib/llm/fake";
 import type { NumberItem } from "@/lib/llm/types";
 import { summarize } from "@/lib/summarize";
-import { tinyInput } from "./helpers/sample";
+import { EchoLlmAdapter } from "@/lib/app/echo-llm";
+import { loadFixtures, loadSample, tinyInput } from "./helpers/sample";
 
 const table = (() => {
   const { rows, checks } = tinyInput();
@@ -17,6 +18,9 @@ const GOOD = {
     { metric: "cost", scope: "total", period: "change", value: "23.5%", direction: "increase" },
     { metric: "ctr", scope: "total", period: "this_week", value: "1.3%" },
   ] satisfies NumberItem[],
+  // 검수 상태 필드 (tiny: 차단 0건, R5 없음)
+  mentions_block: false,
+  mentions_r5_campaigns: [] as string[],
 };
 // 비용 증감률은 23.5%. 25.0%는 클릭 증감률(-25.0%)과 크기만 같은 다른 지표 값이라 반려되어야 한다
 const BAD = {
@@ -72,5 +76,45 @@ describe("summarize", () => {
     expect(result.status).toBe("ok");
     expect(result.attempts).toHaveLength(2);
     expect(result.attempts[0].mismatches).toContainEqual(expect.objectContaining({ text: "1건", reason: "unknown_metric" }));
+  });
+
+  it("검수 상태 문구가 틀리면(차단 0건인데 차단 있음) 반려 사유를 넣어 재생성한다", async () => {
+    const claimsBlock = { ...GOOD, draft: GOOD.draft + "\n발행 전 확인이 필요한 차단 항목이 있다." };
+    const llm = new FakeAdapter([claimsBlock, GOOD]);
+    const result = await summarize(table, llm);
+
+    expect(result.status).toBe("ok");
+    expect(result.draft).toBe(GOOD.draft);
+    expect(result.attempts).toHaveLength(2);
+    expect(result.attempts[0].mismatches).toEqual([]); // 숫자 대조는 통과
+    expect(result.attempts[0].issues.join("\n")).toContain("차단 항목이 있다");
+    expect(llm.calls[1].rejection?.join("\n")).toContain("차단");
+    expect(llm.calls[1].rejection?.join("\n")).toContain("차단 항목이 있다");
+  });
+
+  it("R5 경고가 없는데 급증을 언급하면 반려 사유를 넣어 재생성한다", async () => {
+    const claimsSpike = { ...GOOD, draft: GOOD.draft + "\n캠페인 A의 일 비용이 급증했습니다." };
+    const llm = new FakeAdapter([claimsSpike, GOOD]);
+    const result = await summarize(table, llm);
+    expect(result.status).toBe("ok");
+    expect(llm.calls[1].rejection?.join("\n")).toContain("급증");
+  });
+
+  it("검수 상태 문구가 3번 모두 틀리면 needs_review, 사유는 issues에 남는다 (화면에 이미 표시되는 칸)", async () => {
+    const claimsBlock = { ...GOOD, draft: GOOD.draft + "\n발행 전 확인이 필요한 차단 항목이 있다." };
+    const result = await summarize(table, new FakeAdapter([claimsBlock, claimsBlock, claimsBlock]));
+    expect(result.status).toBe("needs_review");
+    if (result.status !== "needs_review") throw new Error("unreachable");
+    expect(result.mismatches).toEqual([]);
+    expect(result.issues.join("\n")).toContain("차단 항목이 있다");
+  });
+
+  it("fake 모델(EchoLlmAdapter)은 차단 있음(sample)과 차단 0건(fixtures) 모두 검수 상태 대조를 통과한다", async () => {
+    for (const input of [loadSample(), loadFixtures()]) {
+      const t = aggregate(input.rows, input.checks);
+      const result = await summarize(t, new EchoLlmAdapter());
+      expect(result.status).toBe("ok");
+      expect(result.attempts).toHaveLength(1);
+    }
   });
 });

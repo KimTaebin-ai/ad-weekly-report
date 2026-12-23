@@ -4,18 +4,31 @@ import { join } from "node:path";
 import { normalize, sourceCostTotal, type AdRow, type Channel } from "@/lib/normalize";
 import { runChecks } from "@/lib/checks";
 
-const DATA_DIR = join(__dirname, "..", "..", "sample-data");
+const ROOT = join(__dirname, "..", "..");
+const DATA_DIR = join(ROOT, "sample-data");
 const FILES: Record<Channel, string> = {
   naver: "naver_searchad_2026-12-07_2026-12-20.csv",
   meta: "meta_ads_2026-12-07_2026-12-20.csv",
   google: "google_ads_2026-12-07_2026-12-20.csv",
 };
+const FIXTURES_DIR = join(ROOT, "tests", "fixtures");
+const FIXTURE_FILES: Record<Channel, string> = { ...FILES, meta: "meta_ads_2026-12-07_2026-12-20_r2fixed.csv" };
 
+/** 원본 sample-data: R2(meta 음수) 차단 1건, R5 경고(일반키워드_소파) */
 export function loadSample() {
+  return load(DATA_DIR, FILES);
+}
+
+/** tests/fixtures: meta R2를 고친 업로드. 차단 0건, R5 경고(일반키워드_소파) */
+export function loadFixtures() {
+  return load(FIXTURES_DIR, FIXTURE_FILES);
+}
+
+function load(dir: string, files: Record<Channel, string>) {
   const rows: AdRow[] = [];
   const sourceCostTotals: Partial<Record<Channel, number>> = {};
-  for (const channel of Object.keys(FILES) as Channel[]) {
-    const csv = readFileSync(join(DATA_DIR, FILES[channel]), "utf8");
+  for (const channel of Object.keys(files) as Channel[]) {
+    const csv = readFileSync(join(dir, files[channel]), "utf8");
     rows.push(...normalize(channel, csv));
     sourceCostTotals[channel] = sourceCostTotal(channel, csv);
   }
