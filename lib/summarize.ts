@@ -2,7 +2,7 @@
 
 import type { WeeklyAggregate } from "./aggregate";
 import { MAX_DRAFT_LINES } from "./llm/prompt";
-import type { LlmAdapter } from "./llm/types";
+import type { LlmAdapter, NumberItem } from "./llm/types";
 import { describeMismatch, reconcile, type Mismatch } from "./reconcile";
 
 export const MAX_REGENERATIONS = 2;
@@ -11,7 +11,7 @@ export interface Attempt {
   /** 1부터 */
   attempt: number;
   draft: string;
-  numbers: string[];
+  numbers: NumberItem[];
   /** 숫자 대조 불일치 */
   mismatches: Mismatch[];
   /** 숫자 외 형식 문제 (5줄 초과 등) */
@@ -20,7 +20,7 @@ export interface Attempt {
 
 interface Common {
   draft: string;
-  numbers: string[];
+  numbers: NumberItem[];
   attempts: Attempt[];
 }
 

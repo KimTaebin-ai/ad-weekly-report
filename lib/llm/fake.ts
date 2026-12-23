@@ -13,6 +13,6 @@ export class FakeAdapter implements LlmAdapter {
     this.calls.push(req);
     const res = this.responses[this.next++];
     if (!res) throw new Error(`FakeAdapter: 준비된 응답 ${this.responses.length}개를 다 썼습니다`);
-    return { draft: res.draft, numbers: [...res.numbers] };
+    return { draft: res.draft, numbers: res.numbers.map((n) => ({ ...n })) };
   }
 }

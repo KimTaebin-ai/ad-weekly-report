@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { aggregate } from "../lib/aggregate";
 import { runChecks } from "../lib/checks";
 import { GeminiAdapter } from "../lib/llm/gemini";
-import { MAX_DRAFT_LINES } from "../lib/llm/prompt";
+import { MAX_DRAFT_LINES, MIN_DRAFT_LINES } from "../lib/llm/prompt";
 import { normalize, sourceCostTotal, type AdRow, type Channel } from "../lib/normalize";
 import { describeMismatch, reconcile } from "../lib/reconcile";
 
@@ -43,10 +43,14 @@ async function main() {
 
   console.log("\n[초안]");
   console.log(out.draft);
-  console.log(`\n[줄 수] ${lines}줄 (${lines <= MAX_DRAFT_LINES ? "5줄 이내" : "5줄 초과"})`);
+  const lineOk = lines >= MIN_DRAFT_LINES && lines <= MAX_DRAFT_LINES;
+  console.log(`\n[줄 수] ${lines}줄 (${lineOk ? `${MIN_DRAFT_LINES}~${MAX_DRAFT_LINES}줄 안` : `${MIN_DRAFT_LINES}~${MAX_DRAFT_LINES}줄 밖`})`);
+  console.log(`[전주 대비] ${/전주|지난\s?주/.test(out.draft) ? "있음" : "없음"} (change 항목 ${out.numbers.filter((n) => n.period === "change").length}개)`);
   console.log(`[R5 언급] ${table.r5.every((f) => out.draft.includes(f.campaign)) ? "있음" : "없음"}`);
   console.log("\n[숫자 목록]");
-  console.log(JSON.stringify(out.numbers));
+  for (const n of out.numbers) {
+    console.log(`- ${n.value}  ${n.metric} / ${n.scope} / ${n.period}${n.direction ? ` / ${n.direction}` : ""}`);
+  }
   console.log("\n[본문에서 뽑은 숫자]");
   console.log(result.body.map((t) => `${t.text}(${t.kind})`).join(", "));
   console.log(`\n[대조 결과] ${result.ok ? "통과" : "반려"}`);

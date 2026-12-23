@@ -3,7 +3,7 @@
 // JSON 출력은 도구 1개를 강제 호출(tool_choice)해서 받는다.
 
 import { SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
-import { parseSummaryOutput, type LlmAdapter, type SummaryOutput, type SummaryRequest } from "./types";
+import { SUMMARY_JSON_SCHEMA, parseSummaryOutput, type LlmAdapter, type SummaryOutput, type SummaryRequest } from "./types";
 
 export const DEFAULT_CLAUDE_MODEL = "claude-sonnet-5-6";
 const ENDPOINT = "https://api.anthropic.com/v1/messages";
@@ -46,14 +46,7 @@ export class ClaudeAdapter implements LlmAdapter {
           {
             name: TOOL_NAME,
             description: "요약 초안과 초안에 쓴 숫자 목록을 제출한다",
-            input_schema: {
-              type: "object",
-              properties: {
-                draft: { type: "string" },
-                numbers: { type: "array", items: { type: "string" } },
-              },
-              required: ["draft", "numbers"],
-            },
+            input_schema: SUMMARY_JSON_SCHEMA,
           },
         ],
         tool_choice: { type: "tool", name: TOOL_NAME },

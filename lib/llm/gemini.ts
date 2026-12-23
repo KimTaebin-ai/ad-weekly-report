@@ -2,21 +2,21 @@
 // 키: process.env.GEMINI_API_KEY, 모델: process.env.GEMINI_MODEL (없으면 DEFAULT_GEMINI_MODEL).
 
 import { SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
-import { parseSummaryOutput, type LlmAdapter, type SummaryOutput, type SummaryRequest } from "./types";
+import { SUMMARY_JSON_SCHEMA, parseSummaryOutput, type LlmAdapter, type SummaryOutput, type SummaryRequest } from "./types";
 
 // 2026-12-23 실호출: gemini-2.5-flash는 "no longer available to new users" (404), 404 응답이 권장한 모델로 바꿈
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
 
-const RESPONSE_SCHEMA = {
-  type: "OBJECT",
-  properties: {
-    draft: { type: "STRING" },
-    numbers: { type: "ARRAY", items: { type: "STRING" } },
-  },
-  required: ["draft", "numbers"],
-  propertyOrdering: ["draft", "numbers"],
-};
+/** 공용 JSON 스키마를 Gemini Schema 형식(type 대문자)으로 바꾼다 */
+function toGeminiSchema(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(toGeminiSchema);
+  if (!node || typeof node !== "object") return node;
+  return Object.fromEntries(
+    Object.entries(node).map(([k, v]) => [k, k === "type" && typeof v === "string" ? v.toUpperCase() : toGeminiSchema(v)]),
+  );
+}
+const RESPONSE_SCHEMA = toGeminiSchema(SUMMARY_JSON_SCHEMA);
 
 export interface GeminiOptions {
   apiKey?: string;

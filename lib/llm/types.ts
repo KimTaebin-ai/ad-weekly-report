@@ -9,11 +9,50 @@ export interface SummaryRequest {
   rejection?: string[];
 }
 
+/** 집계표 지표 + R5 상세(r5_*) + 검수 건수 */
+export const ITEM_METRICS = [
+  "impressions",
+  "clicks",
+  "cost",
+  "conversions",
+  "revenue",
+  "ctr",
+  "cpc",
+  "cvr",
+  "roas",
+  "r5_cost",
+  "r5_prev7_avg",
+  "r5_ratio",
+  "check_count",
+] as const;
+export type ItemMetric = (typeof ITEM_METRICS)[number];
+
+export const ITEM_PERIODS = ["this_week", "prev_week", "change"] as const;
+export type ItemPeriod = (typeof ITEM_PERIODS)[number];
+
+export const ITEM_DIRECTIONS = ["increase", "decrease"] as const;
+export type ItemDirection = (typeof ITEM_DIRECTIONS)[number];
+
+/**
+ * 초안에 쓴 숫자 1개 (SPEC: {지표, 범위, 기간, 값, 방향}).
+ * - scope: "total", 채널("naver" | "meta" | "google"), 캠페인 이름 (같은 이름이 여러 채널에 있으면 "naver/캠페인").
+ *   r5_*는 캠페인, check_count는 규칙 ID("R1"~"R6").
+ * - period: this_week | prev_week | change(전주 대비). r5_*, check_count는 this_week.
+ * - value: 본문 표기 그대로 ("1,234원", "12.3%", "3.2배"). change일 때 "%"는 증감률, "%p"는 비율 지표 차이, 금액·개수는 차이.
+ * - direction: change일 때 필수.
+ */
+export interface NumberItem {
+  metric: ItemMetric;
+  scope: string;
+  period: ItemPeriod;
+  value: string;
+  direction?: ItemDirection;
+}
+
 export interface SummaryOutput {
   /** 한국어 요약 초안 (5줄 이내) */
   draft: string;
-  /** 초안에 쓴 숫자를 본문 표기 그대로 (예: "1,234원", "12.3%") */
-  numbers: string[];
+  numbers: NumberItem[];
 }
 
 export interface LlmAdapter {
@@ -21,18 +60,52 @@ export interface LlmAdapter {
   generate(req: SummaryRequest): Promise<SummaryOutput>;
 }
 
+/** 어댑터 공용 JSON 스키마 (OpenAPI 부분집합. Gemini responseSchema와 Claude input_schema 둘 다 받는 형태) */
+export const SUMMARY_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    draft: { type: "string" },
+    numbers: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          metric: { type: "string", enum: [...ITEM_METRICS] },
+          scope: { type: "string" },
+          period: { type: "string", enum: [...ITEM_PERIODS] },
+          value: { type: "string" },
+          direction: { type: "string", enum: [...ITEM_DIRECTIONS] },
+        },
+        required: ["metric", "scope", "period", "value"],
+      },
+    },
+  },
+  required: ["draft", "numbers"],
+} as const;
+
+const isOneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === "string" && list.includes(v as T);
+
 /** 모델 응답 JSON을 SummaryOutput으로 검증한다. 형식이 틀리면 에러. */
 export function parseSummaryOutput(raw: unknown): SummaryOutput {
-  const obj = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
-  if (
-    !obj ||
-    typeof obj !== "object" ||
-    typeof (obj as SummaryOutput).draft !== "string" ||
-    !Array.isArray((obj as SummaryOutput).numbers) ||
-    !(obj as SummaryOutput).numbers.every((n) => typeof n === "string")
-  ) {
-    throw new Error("모델 응답이 {draft: string, numbers: string[]} 형식이 아닙니다");
+  const obj = (typeof raw === "string" ? JSON.parse(raw) : raw) as { draft?: unknown; numbers?: unknown } | null;
+  if (!obj || typeof obj.draft !== "string" || !Array.isArray(obj.numbers)) {
+    throw new Error("모델 응답이 {draft: string, numbers: NumberItem[]} 형식이 아닙니다");
   }
-  const { draft, numbers } = obj as SummaryOutput;
-  return { draft, numbers };
+  const numbers = obj.numbers.map((n: unknown, i: number): NumberItem => {
+    const x = n as Record<string, unknown>;
+    if (
+      !x ||
+      !isOneOf(ITEM_METRICS, x.metric) ||
+      typeof x.scope !== "string" ||
+      !isOneOf(ITEM_PERIODS, x.period) ||
+      typeof x.value !== "string" ||
+      (x.direction !== undefined && x.direction !== null && !isOneOf(ITEM_DIRECTIONS, x.direction))
+    ) {
+      throw new Error(`모델 응답 numbers[${i}] 형식이 틀립니다: ${JSON.stringify(n)}`);
+    }
+    const item: NumberItem = { metric: x.metric, scope: x.scope, period: x.period, value: x.value };
+    if (isOneOf(ITEM_DIRECTIONS, x.direction)) item.direction = x.direction;
+    return item;
+  });
+  return { draft: obj.draft, numbers };
 }
