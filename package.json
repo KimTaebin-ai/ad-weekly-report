@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "summarize:sample": "tsx scripts/summarize-sample.ts",
+    "publish:sample": "tsx scripts/publish-sample.ts",
     "test:int": "vitest run --config vitest.integration.config.mts",
     "test:e2e": "playwright test"
   },

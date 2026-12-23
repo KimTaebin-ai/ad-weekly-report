@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApproveButton, ReportEditor } from "./report-forms";
+import { PublishPanel } from "./publish-panel";
 import { approveReportForm, saveReportBodyForm } from "../../actions/reports";
 import { getMembership, roleIn } from "@/lib/app/session";
 import type { Mismatch } from "@/lib/reconcile";
@@ -92,6 +93,8 @@ export default async function ReportPage({ params }: PageProps<"/reports/[id]">)
           ) : (
             <p className="muted">승인은 admin만 할 수 있습니다.</p>
           ))}
+
+        <PublishPanel supabase={supabase} reportId={id} status={report.status} isAdmin={role === "admin"} />
       </section>
     </main>
   );

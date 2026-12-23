@@ -19,7 +19,7 @@ export default defineConfig({
     command: `npx next dev --port ${PORT}`,
     url: `http://localhost:${PORT}/`,
     // e2e는 네트워크 없이 fake 모델로 돈다
-    env: { LLM_PROVIDER: "fake" },
+    env: { LLM_PROVIDER: "fake", PUBLISH_PROVIDER: "fake" },
     reuseExistingServer: false,
     timeout: 120_000,
   },
