@@ -11,7 +11,9 @@
     "summarize:sample": "tsx scripts/summarize-sample.ts",
     "publish:sample": "tsx scripts/publish-sample.ts",
     "test:int": "vitest run --config vitest.integration.config.mts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "demo:users": "tsx scripts/create-demo-users.ts",
+    "test:smoke": "playwright test --config playwright.smoke.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
