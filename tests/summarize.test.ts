@@ -62,4 +62,15 @@ describe("summarize", () => {
     expect(result.status).toBe("ok");
     expect(result.attempts[0].issues.join(" ")).toContain("5줄");
   });
+
+  it("check_count 항목을 보낸 초안은 반려되고 재생성된다", async () => {
+    const withCount = {
+      draft: GOOD.draft + "\n중복 행이 1건 있습니다.",
+      numbers: [...GOOD.numbers, { metric: "check_count" as never, scope: "R3", period: "this_week" as const, value: "1건" }],
+    };
+    const result = await summarize(table, new FakeAdapter([withCount, GOOD]));
+    expect(result.status).toBe("ok");
+    expect(result.attempts).toHaveLength(2);
+    expect(result.attempts[0].mismatches).toContainEqual(expect.objectContaining({ text: "1건", reason: "unknown_metric" }));
+  });
 });
