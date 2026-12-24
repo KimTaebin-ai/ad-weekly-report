@@ -189,8 +189,8 @@ export function e2Conclusion(r: Results): string {
 export const e3Sentence = (r: Results) => `보류 (2026-12-24, Anthropic 크레딧 없음). ${r.claude.model} 점검 호출 1건이 HTTP ${r.claude.http_status}`;
 
 export const reviewBlank = (r: Results) => {
-  if (r.review.status !== "미검토") throw new Error("사람 검토가 끝남: BENCHMARK.md에 결과를 쓰고 이 문구를 바꿔야 함");
-  return `오너 검토 예정 (${r.reviewSamples}건, key ${r.review.total}행)`;
+  if (r.review.status !== "미검토") throw new Error("사람 검토 결과가 있음: BENCHMARK.md에 결과를 쓰고 이 문구를 바꿔야 함");
+  return `하지 않음 (2026-12-24, 오너 결정. 표본 ${r.reviewSamples}건, key ${r.review.total}행은 bench/review/에 남김)`;
 };
 
 export function benchmarkClaims(r: Results): string[] {
