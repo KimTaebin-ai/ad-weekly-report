@@ -251,3 +251,4 @@ BASE_URL=<배포 URL> npx vercel env run -- npm run test:smoke
 - 발행 실패 메시지(runs, Slack 알림)와 monitor 알림 실패 사유에서 웹훅 URL, 개인 키, Bearer 토큰을 가린다 (`redactSecrets`).
 - `/api/monitor`는 `Authorization: Bearer ${CRON_SECRET}`가 아니면 401이고, `CRON_SECRET`이 비어 있으면 항상 401이다.
 - service role 키는 서버에서 실행 로그(runs) 쓰기, /api/monitor 점검, 데모 계정 스크립트에만 쓴다.
+- 비밀 검사: `gitleaks git --redact -v --log-opts="--all"` (설정 `.gitleaks.toml`: 기본 규칙 + SQL 시드 `crypt('…')` 비밀번호 규칙). 허용 목록은 위 옛 로컬 seed 커밋(2a142d7, `supabase/seed.sql`) 하나뿐이다.
