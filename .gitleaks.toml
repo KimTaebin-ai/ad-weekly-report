@@ -1,0 +1,20 @@
+# gitleaks 8.30+ 설정. 검사: gitleaks git --redact -v --log-opts="--all"
+title = "ad-weekly-report"
+
+[extend]
+useDefault = true
+
+# 기본 규칙이 못 잡는 SQL 시드 비밀번호: extensions.crypt('<평문>', gen_salt(...))
+[[rules]]
+id = "sql-seed-crypt-password"
+description = "SQL 시드에 평문 비밀번호를 crypt()로 넣음"
+regex = '''crypt\(\s*'([^']{6,})'\s*,'''
+secretGroup = 1
+keywords = ["crypt("]
+
+# 알려진 것: 2a142d7(로컬 데모 seed)에 옛 로컬 전용 비밀번호가 있었고 1d46198에서 지움(지금은 DEMO_*_PASSWORD 환경변수).
+# 운영·현재 데모 비밀번호와 다름을 확인함(2026-12-24). 이력은 다시 쓰지 않는다. 이 커밋의 이 파일만 허용.
+[[rules.allowlists]]
+condition = "AND"
+commits = ["2a142d73c6678815ac6175a5118d5607ba4403df"]
+paths = ['''^supabase/seed\.sql$''']
