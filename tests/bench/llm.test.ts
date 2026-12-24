@@ -135,6 +135,13 @@ describe("key-문맥 불일치 검사기 ((b) 원문 {{key}}와 문장의 범위
     expect(keyContextCheck(tiny, "메타 비용은 {{campaign.A.cost.this_week}}입니다.")[0].verdict).toBe("불일치");
   });
 
+  it("key 이름 안의 마침표는 문장 끝이 아니다: 둘째 key도 문장 앞의 범위 낱말로 판정하고, sentence는 문장 전체", () => {
+    const r = keyContextCheck(tiny, "네이버 비용은 {{naver.cost.this_week}}이고 전주 대비 {{total.cost.change}}했습니다.\n전체 CTR은 {{total.ctr.this_week}}입니다.");
+    expect(r.map((x) => x.verdict)).toEqual(["일치", "불일치", "일치"]);
+    expect(r[1].sentence).toBe("네이버 비용은 {{naver.cost.this_week}}이고 전주 대비 {{total.cost.change}}했습니다.");
+    expect(r[2].sentence).toBe("전체 CTR은 {{total.ctr.this_week}}입니다.");
+  });
+
   it("모르는 key는 불일치", () => {
     expect(keyContextCheck(tiny, "전체 비용은 {{total.spend.this_week}}입니다.")[0].verdict).toBe("불일치");
   });
