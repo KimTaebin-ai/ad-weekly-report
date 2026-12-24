@@ -69,7 +69,7 @@ describe("buildR5Cases", () => {
       ratio_4w_same_weekday: 3,
     });
     // 직전 7일(26~32): 평일 5일 100 + 주말 2일 50 → 600/7
-    expect(c.baseline_7d).toBeCloseTo(600 / 7, 6);
+    expect(c.baseline_7d).toBeCloseTo(600 / 7, 3); // 결과 JSON은 소수 넷째 자리로 반올림
     expect(c.ratio_7d).toBeCloseTo(150 / (600 / 7), 3);
   });
 
@@ -83,7 +83,9 @@ describe("buildR5Cases", () => {
   it("오탐 사례: 라벨 위치와 맞지 않는 R5 지적만 값과 함께 남긴다", () => {
     const fps = buildR5FpCases([spike({})], rows, [r5(dateAt(33)), r5(dateAt(31))]);
     expect(fps).toHaveLength(1);
-    expect(fps[0]).toMatchObject({ date: dateAt(31), weekend: false, cost: 100, baseline_4w_same_weekday: 100, ratio_4w_same_weekday: 1 });
+    expect(fps[0]).toMatchObject({ date: dateAt(31), weekend: false, cost: 100, baseline_4w_same_weekday: 100, ratio_4w_same_weekday: 1, negative_in_baseline_4w: false });
+    const neg = rows.map((r) => (r.date === dateAt(24) ? { ...r, cost: -100 } : r));
+    expect(buildR5FpCases([], neg, [r5(dateAt(31))])[0]).toMatchObject({ negative_in_baseline_7d: true, negative_in_baseline_4w: true, baseline_4w_same_weekday: 50 });
   });
 });
 
