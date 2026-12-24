@@ -1,0 +1,397 @@
+{
+  "experiment": "E1",
+  "seed": 20261224,
+  "weeks": 40,
+  "method": {
+    "rules": "R1~R6: 앱 lib/normalize.ts normalize → lib/checks.ts runChecks 그대로. R7: lib/monitor.ts checkR7에 모의 점검·수집 시각으로 채운 신선도를 넣음",
+    "upload": "주차 파일 = 직전 7일 + 그 주 7일. 지적은 그 주 날짜에 붙은 것만 셈",
+    "recall": "유형×크기별, 기대 규칙이 라벨 위치(채널·캠페인·날짜, 미수신은 채널·주)를 지적한 라벨 비율",
+    "false_positive": "채널-주 단위. 라벨이 없는 채널-주 중 경고/차단이 1개라도 나온 비율",
+    "precision": "규칙별, 지적 중 라벨 위치(유형 무관)와 맞는 비율",
+    "r5_b": "직전 4주 같은 요일 평균의 3배 이상 (기준일이 하나라도 없거나 평균 0 이하이면 판단 안 함). bench/r5-sameweekday.ts"
+  },
+  "labels": {
+    "total": 68,
+    "by_type": {
+      "spike": 31,
+      "drop": 4,
+      "negative": 6,
+      "duplicate": 5,
+      "missing_date": 6,
+      "clicks_gt_impressions": 4,
+      "missing_channel": 4,
+      "drift": 8
+    }
+  },
+  "recall": [
+    {
+      "type": "spike",
+      "magnitude": "1.5배",
+      "expected_rule": "R5",
+      "in_scope": false,
+      "n": 7,
+      "detected": 0,
+      "recall": 0,
+      "detected_any": 0,
+      "status": "못 잡음 (규칙 범위 밖)",
+      "note": "못 잡음 (규칙 범위 밖)"
+    },
+    {
+      "type": "spike",
+      "magnitude": "2배",
+      "expected_rule": "R5",
+      "in_scope": false,
+      "n": 6,
+      "detected": 0,
+      "recall": 0,
+      "detected_any": 0,
+      "status": "못 잡음 (규칙 범위 밖)",
+      "note": "못 잡음 (규칙 범위 밖)"
+    },
+    {
+      "type": "spike",
+      "magnitude": "3배",
+      "expected_rule": "R5",
+      "in_scope": true,
+      "n": 6,
+      "detected": 2,
+      "recall": 0.3333,
+      "detected_any": 2,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "spike",
+      "magnitude": "4배",
+      "expected_rule": "R5",
+      "in_scope": true,
+      "n": 6,
+      "detected": 6,
+      "recall": 1,
+      "detected_any": 6,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "spike",
+      "magnitude": "6배",
+      "expected_rule": "R5",
+      "in_scope": true,
+      "n": 6,
+      "detected": 6,
+      "recall": 1,
+      "detected_any": 6,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "drop",
+      "magnitude": "0.1~0.3배",
+      "expected_rule": null,
+      "in_scope": false,
+      "n": 4,
+      "detected": 0,
+      "recall": null,
+      "detected_any": 0,
+      "status": "못 잡음 (규칙 범위 밖)",
+      "note": "못 잡음 (규칙 범위 밖)"
+    },
+    {
+      "type": "negative",
+      "magnitude": "clicks",
+      "expected_rule": "R2",
+      "in_scope": true,
+      "n": 2,
+      "detected": 2,
+      "recall": 1,
+      "detected_any": 2,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "negative",
+      "magnitude": "cost",
+      "expected_rule": "R2",
+      "in_scope": true,
+      "n": 2,
+      "detected": 2,
+      "recall": 1,
+      "detected_any": 2,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "negative",
+      "magnitude": "impressions",
+      "expected_rule": "R2",
+      "in_scope": true,
+      "n": 2,
+      "detected": 2,
+      "recall": 1,
+      "detected_any": 2,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "duplicate",
+      "magnitude": "—",
+      "expected_rule": "R3",
+      "in_scope": true,
+      "n": 5,
+      "detected": 5,
+      "recall": 1,
+      "detected_any": 5,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "missing_date",
+      "magnitude": "—",
+      "expected_rule": "R4",
+      "in_scope": true,
+      "n": 6,
+      "detected": 6,
+      "recall": 1,
+      "detected_any": 6,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "clicks_gt_impressions",
+      "magnitude": "—",
+      "expected_rule": "R6",
+      "in_scope": true,
+      "n": 4,
+      "detected": 4,
+      "recall": 1,
+      "detected_any": 4,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "missing_channel",
+      "magnitude": "—",
+      "expected_rule": "R7",
+      "in_scope": true,
+      "n": 4,
+      "detected": 4,
+      "recall": 1,
+      "detected_any": 4,
+      "status": "측정",
+      "note": ""
+    },
+    {
+      "type": "drift",
+      "magnitude": "+25%/주",
+      "expected_rule": null,
+      "in_scope": false,
+      "n": 8,
+      "detected": 0,
+      "recall": null,
+      "detected_any": 0,
+      "status": "못 잡음 (규칙 범위 밖)",
+      "note": "못 잡음 (규칙 범위 밖)"
+    }
+  ],
+  "false_positive": {
+    "unit": "channel-week",
+    "eligible": 65,
+    "flagged": 0,
+    "rate": 0,
+    "by_rule": {
+      "R1": 0,
+      "R2": 0,
+      "R3": 0,
+      "R4": 0,
+      "R5": 0,
+      "R6": 0,
+      "R7": 0
+    }
+  },
+  "precision": [
+    {
+      "rule": "R1",
+      "findings": 0,
+      "true_positive": 0,
+      "precision": null
+    },
+    {
+      "rule": "R2",
+      "findings": 6,
+      "true_positive": 6,
+      "precision": 1
+    },
+    {
+      "rule": "R3",
+      "findings": 5,
+      "true_positive": 5,
+      "precision": 1
+    },
+    {
+      "rule": "R4",
+      "findings": 6,
+      "true_positive": 6,
+      "precision": 1
+    },
+    {
+      "rule": "R5",
+      "findings": 14,
+      "true_positive": 14,
+      "precision": 1
+    },
+    {
+      "rule": "R6",
+      "findings": 6,
+      "true_positive": 6,
+      "precision": 1
+    },
+    {
+      "rule": "R7",
+      "findings": 4,
+      "true_positive": 4,
+      "precision": 1
+    }
+  ],
+  "r5_compare": {
+    "recall_by_magnitude": [
+      {
+        "magnitude": "1.5배",
+        "in_scope": false,
+        "n": 7,
+        "a_detected": 0,
+        "a_recall": 0,
+        "b_detected": 0,
+        "b_recall": 0
+      },
+      {
+        "magnitude": "2배",
+        "in_scope": false,
+        "n": 6,
+        "a_detected": 0,
+        "a_recall": 0,
+        "b_detected": 0,
+        "b_recall": 0
+      },
+      {
+        "magnitude": "3배",
+        "in_scope": true,
+        "n": 6,
+        "a_detected": 2,
+        "a_recall": 0.3333,
+        "b_detected": 2,
+        "b_recall": 0.3333
+      },
+      {
+        "magnitude": "4배",
+        "in_scope": true,
+        "n": 6,
+        "a_detected": 6,
+        "a_recall": 1,
+        "b_detected": 6,
+        "b_recall": 1
+      },
+      {
+        "magnitude": "6배",
+        "in_scope": true,
+        "n": 6,
+        "a_detected": 6,
+        "a_recall": 1,
+        "b_detected": 6,
+        "b_recall": 1
+      }
+    ],
+    "false_positive": {
+      "a": {
+        "eligible": 65,
+        "flagged": 0,
+        "rate": 0
+      },
+      "b": {
+        "eligible": 65,
+        "flagged": 0,
+        "rate": 0
+      }
+    },
+    "precision": {
+      "a": {
+        "rule": "R5",
+        "findings": 14,
+        "true_positive": 14,
+        "precision": 1
+      },
+      "b": {
+        "rule": "R5",
+        "findings": 14,
+        "true_positive": 14,
+        "precision": 1
+      }
+    },
+    "findings": {
+      "a": 14,
+      "b": 14
+    }
+  },
+  "normal_only": {
+    "findings": 0,
+    "r5b_findings": 0
+  },
+  "misses": [
+    {
+      "id": "L038",
+      "week": 22,
+      "channel": "naver",
+      "campaign": "일반키워드_침대",
+      "dates": [
+        "2026-06-03"
+      ],
+      "type": "spike",
+      "magnitude": 3,
+      "expected_rule": "R5",
+      "in_scope": true,
+      "found_rules": []
+    },
+    {
+      "id": "L045",
+      "week": 29,
+      "channel": "google",
+      "campaign": "PMax_전체상품",
+      "dates": [
+        "2026-07-26"
+      ],
+      "type": "spike",
+      "magnitude": 3,
+      "expected_rule": "R5",
+      "in_scope": true,
+      "found_rules": []
+    },
+    {
+      "id": "L055",
+      "week": 33,
+      "channel": "meta",
+      "campaign": "Retargeting_Carousel",
+      "dates": [
+        "2026-08-19"
+      ],
+      "type": "spike",
+      "magnitude": 3,
+      "expected_rule": "R5",
+      "in_scope": true,
+      "found_rules": []
+    },
+    {
+      "id": "L058",
+      "week": 34,
+      "channel": "meta",
+      "campaign": "Prospecting_Reels",
+      "dates": [
+        "2026-08-24"
+      ],
+      "type": "spike",
+      "magnitude": 3,
+      "expected_rule": "R5",
+      "in_scope": true,
+      "found_rules": []
+    }
+  ],
+  "false_positive_findings": []
+}
