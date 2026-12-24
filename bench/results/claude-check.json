@@ -1,0 +1,14 @@
+{
+  "experiment": "claude-check",
+  "model": "claude-haiku-5-5",
+  "week": 1,
+  "prompt_chars": 24681,
+  "http_status": 400,
+  "stop_reason": null,
+  "usage": null,
+  "content_types": [],
+  "schema_ok": false,
+  "error": "Claude 호출 실패 (HTTP 400): {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"request_id\":\"req_011CiKmnLYDoYY9QdHEALqZf\"}",
+  "latency_ms": 686,
+  "cost_usd": 0
+}
