@@ -5,6 +5,7 @@
 - 이상치 유형과 크기는 우리가 정했다. 규칙(R1~R7)을 만든 사람이 데이터도 만들었으므로 재현율이 실제보다 높게 나올 수 있다.
 - LLM 실험은 주차당 1회 샘플이다(n=40/방식). 같은 입력을 여러 번 돌린 분산은 재지 않는다.
 - 비용은 실행 시점 공시 단가로 계산한 추정치다.
+- 모델 비교(E3)는 하지 않았다. Claude 어댑터는 실제 호출을 검증하지 못했다 (크레딧 부족, `bench/results/claude-check.json`).
 
 ## 1. 문제 (검증할 설계 판단 3가지)
 | # | 판단 | 실험 |
@@ -52,7 +53,8 @@
   - 지연 시간 p50/p95 (재생성 포함 보고서 1건 완성까지)
 - 각 호출의 입력·출력 토큰과 반려 사유를 원자료에 남긴다.
 
-### E3 모델 비교 (자리표시 방식, 같은 등급)
+### E3 모델 비교 (자리표시 방식, 같은 등급) — 보류(2026-12-24, 크레딧 없음)
+- 보류: CP1 Claude Haiku 점검 호출이 HTTP 400 "credit balance is too low"로 실패했다 (`bench/results/claude-check.json`). Claude 호출은 더 하지 않는다. 아래는 원래 계획으로 남긴다.
 - Gemini `gemini-3.5-flash-lite` (E2 (b) 결과 재사용) vs Claude `claude-haiku-5-5`.
 - 단가(공식): Gemini 3.5 Flash-Lite 입력 $0.30 / 출력 $2.50 per 1M (출력에 사고 토큰 포함) — https://ai.google.dev/gemini-api/docs/pricing ; Claude Haiku 5.5 입력 $0.10 / 출력 $0.50 per 1M (프롬프트 10만 토큰 이하) — https://platform.claude.com/docs/en/about-claude/pricing , 모델 ID — https://platform.claude.com/docs/en/about-claude/models/overview
 - 지표: E2와 같음 + 보고서 1건당 비용(실제 usage 토큰 × 단가).
@@ -86,3 +88,4 @@
 | 날짜 | 변경 | 이유 |
 |---|---|---|
 | 2026-12-24 | E1을 시드 1개 → 시드 10개(20261224~20261233)로 반복, R5 비교를 사례 단위(주말/평일)로 추가. E2·E3는 시드 1개 그대로 | 배율당 표본을 약 60건으로 늘려야 비교가 의미 있음 (오너 승인) |
+| 2026-12-24 | E3 (Gemini Flash-Lite vs Claude Haiku) → E3 보류 | Anthropic 크레딧이 없어 Claude를 호출할 수 없음 (오너 승인) |

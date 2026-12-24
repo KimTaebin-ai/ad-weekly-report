@@ -1,0 +1,125 @@
+{
+  "experiment": "E2",
+  "seed": 20261224,
+  "model": "gemini-3.5-flash-lite",
+  "method": {
+    "a": "보강 전: bench/legacy/ (8a4dea4 프롬프트·숫자 대조·summarize 복사본). LLM이 숫자를 직접 쓰고 코드가 대조",
+    "b": "현재: lib/llm/prompt.ts + lib/summarize.ts. LLM은 {{key}}만, 코드가 채움",
+    "input": "bench/data/weeks/wNN (직전 7일 + 그 주 7일) → 앱 normalize → runChecks → aggregate. 차단이 있는 주도 요약 생성",
+    "number_error": "최종 본문(통과·needs_review 모두)을 앱 숫자 대조에 집계표 참 항목 전부와 함께 넣어 본문 쪽 불일치(값 없음·문맥 불일치·기간 밖 날짜)가 1개라도 있으면 오류 (bench/judge.ts)",
+    "key_context": "(b) 원문 {{key}}마다 같은 문장 key 앞의 가장 가까운 범위·지표 낱말, 반대 기간 낱말과 비교 (bench/judge.ts keyContextCheck). 정확도는 사람 검토 표본(bench/review/)으로 따로",
+    "status_error": "증감 방향(값·지표·범위는 맞고 방향만 반대), 차단 유무·R5 언급(앱 reconcileStatus 본문 판정)",
+    "latency": "재생성·503/429 백오프 포함 보고서 1건 완성까지. excluding_backoff는 백오프 대기 제외",
+    "raw": "bench/results/raw/e2-a.json, e2-b.json (주별 원문·본문·반려 사유·판정, 호출별 HTTP 상태·stop 이유·토큰·지연·재시도·비용)"
+  },
+  "a": {
+    "experiment": "E2",
+    "method": "a",
+    "model": "gemini-3.5-flash-lite",
+    "weeks": 40,
+    "stopped": null,
+    "status": {
+      "ok": 39,
+      "needs_review": 1,
+      "failed": 0
+    },
+    "first_rejection_rate": 0.125,
+    "final_failure_rate": 0.025,
+    "number_error_report_rate": {
+      "all_final": 0,
+      "ok_only": 0,
+      "n_all_final": 40,
+      "n_ok": 39
+    },
+    "status_error_rate": {
+      "any": 0,
+      "direction": 0,
+      "block": 0,
+      "r5": 0,
+      "ok_only_any": 0
+    },
+    "latency_ms": {
+      "n": 40,
+      "p50": 3472,
+      "p95": 12142,
+      "excluding_backoff": {
+        "n": 40,
+        "p50": 3169,
+        "p95": 12142
+      }
+    },
+    "calls": {
+      "n": 48,
+      "retries_503_429_timeout": 13,
+      "timeouts": 0,
+      "http_status": {
+        "200": 48
+      },
+      "stop_reason": {
+        "STOP": 48
+      },
+      "input_tokens": 288952,
+      "output_tokens": 32624
+    },
+    "cost_usd": 0.168246,
+    "cost_per_report_usd": 0.004206
+  },
+  "b": {
+    "experiment": "E2",
+    "method": "b",
+    "model": "gemini-3.5-flash-lite",
+    "weeks": 40,
+    "stopped": null,
+    "status": {
+      "ok": 40,
+      "needs_review": 0,
+      "failed": 0
+    },
+    "first_rejection_rate": 0.1,
+    "final_failure_rate": 0,
+    "number_error_report_rate": {
+      "all_final": 0,
+      "ok_only": 0,
+      "n_all_final": 40,
+      "n_ok": 40
+    },
+    "key_context_mismatch_report_rate": {
+      "all_final": 0,
+      "ok_only": 0,
+      "keys_checked": 406,
+      "keys_mismatch": 0
+    },
+    "status_error_rate": {
+      "any": 0,
+      "direction": 0,
+      "block": 0,
+      "r5": 0,
+      "ok_only_any": 0
+    },
+    "latency_ms": {
+      "n": 40,
+      "p50": 2024,
+      "p95": 8679,
+      "excluding_backoff": {
+        "n": 40,
+        "p50": 1962,
+        "p95": 4181
+      }
+    },
+    "calls": {
+      "n": 45,
+      "retries_503_429_timeout": 16,
+      "timeouts": 0,
+      "http_status": {
+        "200": 45
+      },
+      "stop_reason": {
+        "STOP": 45
+      },
+      "input_tokens": 565443,
+      "output_tokens": 8539
+    },
+    "cost_usd": 0.19098,
+    "cost_per_report_usd": 0.004775
+  }
+}
