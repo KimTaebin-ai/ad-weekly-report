@@ -16,3 +16,6 @@ supabase/.branches/
 /test-results/
 /playwright-report/
 /e2e/.auth/
+
+# 벤치 생성물 (npm run bench가 다시 만듦)
+/bench/data/
