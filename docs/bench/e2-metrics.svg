@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400" role="img" aria-label="E2 요약 신뢰도: (a) 보강 전 vs (b) {{key}} 자리표시" font-family="-apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="56" y="28" font-size="16" font-weight="600" fill="#191919">E2 요약 신뢰도: (a) 보강 전 vs (b) {{key}} 자리표시</text>
+<text x="56" y="48" font-size="12" fill="#666666">gemini-3.5-flash-lite, 40주, 주차당 1회 샘플, 시드 20261224. 막대 높이는 비율(0~100%), 글자는 보고서 수</text>
+<rect x="56" y="62" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="74" y="72" font-size="12" fill="#191919">(a) 보강 전: LLM이 숫자를 직접 씀</text>
+<rect x="307.79999999999995" y="62" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="325.79999999999995" y="72" font-size="12" fill="#191919">(b) 현재: LLM은 {{key}}만, 코드가 채움</text>
+<line x1="56" x2="744" y1="330" y2="330" stroke="#666666" stroke-width="1"/>
+<text x="48" y="334" font-size="11" fill="#666666" text-anchor="end">0%</text>
+<line x1="56" x2="744" y1="211" y2="211" stroke="#e5e5e5" stroke-width="1"/>
+<text x="48" y="215" font-size="11" fill="#666666" text-anchor="end">50%</text>
+<line x1="56" x2="744" y1="92" y2="92" stroke="#e5e5e5" stroke-width="1"/>
+<text x="48" y="96" font-size="11" fill="#666666" text-anchor="end">100%</text>
+<g><title>(a) 최종 숫자 오류: 0/40 (0.0%)</title><rect x="101" y="329" width="40" height="1" fill="#257de0"/></g>
+<text x="121" y="324" font-size="11" fill="#191919" text-anchor="middle">0/40</text>
+<g><title>(b) 최종 숫자 오류: 0/40 (0.0%)</title><rect x="143" y="329" width="40" height="1" fill="#f47230"/></g>
+<text x="163" y="324" font-size="11" fill="#191919" text-anchor="middle">0/40</text>
+<text x="142" y="348" font-size="12" fill="#191919" text-anchor="middle">최종 숫자 오류</text>
+<text x="142" y="364" font-size="11" fill="#666666" text-anchor="middle">n=40주</text>
+<g><title>(a) 상태 문구 오류: 0/40 (0.0%)</title><rect x="273" y="329" width="40" height="1" fill="#257de0"/></g>
+<text x="293" y="324" font-size="11" fill="#191919" text-anchor="middle">0/40</text>
+<g><title>(b) 상태 문구 오류: 0/40 (0.0%)</title><rect x="315" y="329" width="40" height="1" fill="#f47230"/></g>
+<text x="335" y="324" font-size="11" fill="#191919" text-anchor="middle">0/40</text>
+<text x="314" y="348" font-size="12" fill="#191919" text-anchor="middle">상태 문구 오류</text>
+<text x="314" y="364" font-size="11" fill="#666666" text-anchor="middle">n=40주</text>
+<g><title>(a) 첫 생성 반려: 5/40 (12.5%)</title><path d="M445,330 V304.3 Q445,300.3 449,300.3 H481 Q485,300.3 485,304.3 V330 Z" fill="#257de0"/></g>
+<text x="465" y="294.25" font-size="11" fill="#191919" text-anchor="middle">5/40</text>
+<g><title>(b) 첫 생성 반려: 4/40 (10.0%)</title><path d="M487,330 V310.2 Q487,306.2 491,306.2 H523 Q527,306.2 527,310.2 V330 Z" fill="#f47230"/></g>
+<text x="507" y="300.2" font-size="11" fill="#191919" text-anchor="middle">4/40</text>
+<text x="486" y="348" font-size="12" fill="#191919" text-anchor="middle">첫 생성 반려</text>
+<text x="486" y="364" font-size="11" fill="#666666" text-anchor="middle">n=40주</text>
+<g><title>(a) 최종 실패(needs_review): 1/40 (2.5%)</title><path d="M617,330 V328.1 Q617,324.1 621,324.1 H653 Q657,324.1 657,328.1 V330 Z" fill="#257de0"/></g>
+<text x="637" y="318.05" font-size="11" fill="#191919" text-anchor="middle">1/40</text>
+<g><title>(b) 최종 실패(needs_review): 0/40 (0.0%)</title><rect x="659" y="329" width="40" height="1" fill="#f47230"/></g>
+<text x="679" y="324" font-size="11" fill="#191919" text-anchor="middle">0/40</text>
+<text x="658" y="348" font-size="12" fill="#191919" text-anchor="middle">최종 실패(needs_review)</text>
+<text x="658" y="364" font-size="11" fill="#666666" text-anchor="middle">n=40주</text>
+<text x="56" y="388" font-size="11" fill="#666666">출처: bench/results/e2.json. (a) 최종 실패 1건(33주)은 값 오류가 아니라 보강 전 대조가 연도 2026을 숫자로 본 반려다.</text>
+</svg>
