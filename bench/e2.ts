@@ -221,7 +221,8 @@ export function summarizeMethod(raw: RawFile, opts: { keyContext: boolean }) {
     },
     calls: {
       n: calls.length,
-      retries_503_429: calls.reduce((a, c) => a + c.retries, 0),
+      retries_503_429_timeout: calls.reduce((a, c) => a + c.retries, 0),
+      timeouts: calls.reduce((a, c) => a + (c.timeouts ?? 0), 0),
       http_status: count(calls.map((c) => c.http_status)),
       stop_reason: count(calls.map((c) => c.stop_reason)),
       input_tokens: calls.reduce((a, c) => a + c.input_tokens, 0),
