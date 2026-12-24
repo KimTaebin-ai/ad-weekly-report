@@ -61,7 +61,8 @@
 - 선택 실험: Haiku까지 끝내고 예산이 남으면 `claude-sonnet-5-6`도 같은 40주로. 남은 예산 안에서만, 상한에 닿으면 그때까지의 n으로 보고.
 - Claude 어댑터의 첫 실제 호출이다. B2는 먼저 Haiku로 실제 호출 1건을 보내 출력(HTTP 상태, stop_reason, usage)을 기록하고, 실패하면 그 출력을 근거로 어댑터를 고친다. Sonnet 선택 실험을 하면 강제 tool_choice를 auto + 지시(또는 structured output)로 바꾸고 max_tokens를 사고 토큰까지 고려해 늘린다.
 
-### E2 사람 검토 표본 (오너가 둘째 날 직접)
+### E2 사람 검토 표본 (오너가 둘째 날 직접) — 하지 않음(2026-12-24, 오너 결정)
+- 하지 않음: 오너 결정으로 표본 20건 검토를 하지 않는다. BENCHMARK.md 한계에 "검사기를 사람이 검증하지 않았다"로 적는다. 표본 파일(`bench/review/`)은 남긴다. 아래는 원래 계획으로 남긴다.
 - B2가 E2 (b) 결과에서 무작위 20건(시드 고정)을 뽑아 `bench/review/e2-sample.md`(읽기용)와 `bench/review/e2-sample.csv`(판정 입력용)를 만든다.
 - md: 보고서마다 번호, 주차, 원문(`{{key}}` 강조), 채운 본문, key 사용 목록 표.
 - csv 열: `sample_id, week, key, sentence, filled_value, auto_verdict(일치/불일치), human_verdict(맞음/틀림/애매), human_note`. `human_*` 칸은 비워 둔다.
@@ -89,3 +90,4 @@
 |---|---|---|
 | 2026-12-24 | E1을 시드 1개 → 시드 10개(20261224~20261233)로 반복, R5 비교를 사례 단위(주말/평일)로 추가. E2·E3는 시드 1개 그대로 | 배율당 표본을 약 60건으로 늘려야 비교가 의미 있음 (오너 승인) |
 | 2026-12-24 | E3 (Gemini Flash-Lite vs Claude Haiku) → E3 보류 | Anthropic 크레딧이 없어 Claude를 호출할 수 없음 (오너 승인) |
+| 2026-12-24 | E2 사람 표본 20건 검토 → 하지 않음, 한계에 기록 | 오너 결정 |
