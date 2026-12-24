@@ -35,9 +35,11 @@ describe("BENCHMARK.md 숫자 출처", () => {
     expect(heads.slice(0, 5)).toEqual(["한계", "문제", "방법", "결과", "한계 재요약"]);
   });
 
-  it("사람 검토가 미검토면 숫자 없이 '오너 검토 예정'으로 둔다", () => {
+  it("사람 검토는 하지 않음(오너 결정)으로 두고 숫자를 만들지 않는다", () => {
     expect(results.review.status).toBe("미검토");
-    expect(doc).toContain(`오너 검토 예정 (${results.reviewSamples}건, key ${results.review.total}행)`);
+    expect(doc).toContain(`하지 않음 (2026-12-24, 오너 결정. 표본 ${results.reviewSamples}건, key ${results.review.total}행은 bench/review/에 남김)`);
+    expect(doc).toContain("E2 key-문맥 자동 검사기를 사람이 검증하지 않았다 (검토 표본 파일은 bench/review/에 남아 있음)");
+    expect(doc).not.toContain("예정");
   });
 });
 
@@ -51,15 +53,17 @@ describe("README 숫자 출처", () => {
     expect(block).toContain("](BENCHMARK.md)");
   });
 
-  it("측정표: '승인 전 담당자가 고친 횟수' 행은 빼고 '사람 검토 포함 시간'은 측정 예정", () => {
+  it("측정표: '승인 전 담당자가 고친 횟수' 행은 빼고 '사람 검토 포함 시간'은 보강 전 측정 안 함, 보강 후 2분 40초", () => {
     expect(readme).not.toContain("| 승인 전 담당자가 고친 횟수 |");
-    expect(readme).toMatch(/^\| 사람 검토 포함 시간 \|.*측정 예정.*\|$/m);
+    expect(readme).toMatch(/^\| 사람 검토 포함 시간 \| [^|]+ \| 측정 안 함 \| 2분 40초 \(오너 직접 1회, 운영, 2026-12-24\) \|$/m);
+    expect(readme).not.toContain("예정");
   });
 
-  it("docs/MEASUREMENT.md에는 '스크립트가 정한 값' 주석과 함께 수정 횟수를 남기고, 사람 검토 포함 시간은 측정 예정", () => {
+  it("docs/MEASUREMENT.md에는 '스크립트가 정한 값' 주석과 함께 수정 횟수를 남기고, 사람 검토 포함 시간은 2분 40초와 근거", () => {
     const m = read("docs/MEASUREMENT.md");
     expect(m).toMatch(/^\| 승인 전 담당자가 고친 횟수 \|.*스크립트가 정한 값.*\|$/m);
-    expect(m).toMatch(/^\| 사람 검토 포함 시간 \|.*측정 예정.*\|$/m);
+    expect(m).toMatch(/^\| 사람 검토 포함 시간 \| [^|]+ \| 측정 안 함 \| 2분 40초 \(오너 직접 1회, 운영, 2026-12-24\) \|.*단계별 분해 없음.*\|$/m);
+    expect(m).not.toContain("예정");
   });
 });
 
