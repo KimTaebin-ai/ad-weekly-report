@@ -4,7 +4,7 @@ import { aggregate } from "@/lib/aggregate";
 import { FakeAdapter } from "@/lib/llm/fake";
 import { summarize } from "@/lib/summarize";
 import { Budget, BudgetExceededError, callCost, latencyStats, percentile } from "@/bench/llm-cost";
-import { createRecordingFetch, type CallRecord } from "@/bench/llm-harness";
+import { createRecordingFetch, DEFAULT_TIMEOUT_MS, type CallRecord } from "@/bench/llm-harness";
 import { keyContextCheck, legacyNumberErrors, statusErrors } from "@/bench/judge";
 import { runLlmWeeks, type WeekRecord } from "@/bench/e2";
 import { sampleWeeks, scoreReview, type ReviewRow } from "@/bench/review";
@@ -279,6 +279,58 @@ describe("503/429 백오프", () => {
     });
     await expect(f("https://example.invalid/x", { method: "POST", body: "x".repeat(1000) })).rejects.toBeInstanceOf(BudgetExceededError);
     expect(called).toBe(0);
+  });
+});
+
+/** signal이 abort되면 AbortError로 끝나고, 아니면 영원히 응답하지 않는 fetch */
+const hangingFetch = (_: RequestInfo | URL, init?: RequestInit) =>
+  new Promise<Response>((_, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+  });
+
+describe("요청 타임아웃", () => {
+  it("응답이 timeoutMs 안에 없으면 끊고, 실패로 세지 않는 재시도로 기록한다", async () => {
+    const records: CallRecord[] = [];
+    const sleeps: number[] = [];
+    let n = 0;
+    const f = createRecordingFetch({
+      provider: "gemini",
+      model: "gemini-3.5-flash-lite",
+      budget: new Budget(5),
+      timeoutMs: 20,
+      context: () => ({ experiment: "E2", method: "a", week: 15, attempt: 1 }),
+      onRecord: (r) => records.push(r),
+      fetch: (u, init) => (n++ === 0 ? hangingFetch(u, init) : Promise.resolve(geminiOk("{}"))),
+      sleep: async (ms) => void sleeps.push(ms),
+    });
+    const res = await f("https://example.invalid/x", { method: "POST", body: "{}" });
+    expect(res.status).toBe(200);
+    expect(n).toBe(2);
+    expect(sleeps).toEqual([1000]);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ http_status: 200, retries: 1, timeouts: 1 });
+  });
+
+  it("재시도 상한(5회)까지 모두 타임아웃이면 기록을 남기고 에러를 던진다 (그 주는 failed)", async () => {
+    const records: CallRecord[] = [];
+    const sleeps: number[] = [];
+    const f = createRecordingFetch({
+      provider: "gemini",
+      model: "gemini-3.5-flash-lite",
+      budget: new Budget(5),
+      timeoutMs: 5,
+      context: () => ({ experiment: "E2", method: "a", week: 15, attempt: 1 }),
+      onRecord: (r) => records.push(r),
+      fetch: hangingFetch,
+      sleep: async (ms) => void sleeps.push(ms),
+    });
+    await expect(f("https://example.invalid/x", { method: "POST", body: "{}" })).rejects.toThrow(/타임아웃/);
+    expect(sleeps).toEqual([1000, 2000, 4000, 8000, 16000]);
+    expect(records[0]).toMatchObject({ http_status: 0, stop_reason: "timeout", retries: 5, timeouts: 6, cost_usd: 0 });
+  });
+
+  it("기본 타임아웃은 60초", () => {
+    expect(DEFAULT_TIMEOUT_MS).toBe(60_000);
   });
 });
 
