@@ -79,6 +79,22 @@ describe("숫자 오류 판정 ((a) 보강 전: LLM이 쓴 최종 본문 숫자�
     expect(legacyNumberErrors(tiny, "전체 비용은 전주 대비 25.0% 감소했습니다.")).not.toEqual([]);
   });
 
+  it("반올림하면 0.0%인 증감(앱 key가 없는 칸)을 '0%'·'0.0%'로 쓴 것은 숫자 오류가 아니다 (방향 낱말 무관)", () => {
+    const zero = (() => {
+      const { rows, checks } = tinyInput();
+      const r = rows.map((x) => ({ ...x, cost: 100000 }));
+      return aggregate(r, checks);
+    })();
+    expect(legacyNumberErrors(zero, "전체 비용은 전주 대비 0% 감소했습니다.")).toEqual([]);
+    expect(legacyNumberErrors(zero, "전체 비용은 전주 대비 0.0% 증가했습니다.")).toEqual([]);
+    expect(legacyNumberErrors(zero, "전체 비용은 전주 대비 0.5% 증가했습니다.")).not.toEqual([]);
+  });
+
+  it("'2026년 12월 16일'처럼 연도가 붙은 날짜는 날짜로 본다 (기간 안이면 오류 아님, 밖이면 오류)", () => {
+    expect(legacyNumberErrors(tiny, "2026년 12월 16일 비용이 늘었습니다.")).toEqual([]);
+    expect(legacyNumberErrors(tiny, "2025년 12월 16일 비용이 늘었습니다.")).not.toEqual([]);
+  });
+
   it("보고 기간 밖 날짜는 오류, 규칙 번호·기간 낱말(직전 7일)은 무시", () => {
     expect(legacyNumberErrors(tiny, "1월 3일에 비용이 늘었습니다.")).not.toEqual([]);
     expect(legacyNumberErrors(tiny, "직전 7일 평균 기준 R5 경고는 없습니다.")).toEqual([]);
