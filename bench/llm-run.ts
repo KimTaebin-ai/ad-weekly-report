@@ -141,7 +141,7 @@ export function saveClaudeCheck(c: ClaudeCheck) {
 
 // ---------- dry-run ----------
 
-export function dryRun(weeks: WeekInput[], maxUsd: number) {
+export function dryRun(weeks: WeekInput[], maxUsd: number, includeE3 = false) {
   const check = existsSync(CHECK_PATH) ? (JSON.parse(readFileSync(CHECK_PATH, "utf8")) as ClaudeCheck) : null;
   const cIn = check?.usage ? Number(check.usage.input_tokens ?? 0) : 0;
   const cOut = check?.usage ? Number(check.usage.output_tokens ?? 0) : 0;
@@ -151,10 +151,25 @@ export function dryRun(weeks: WeekInput[], maxUsd: number) {
   const charsB = weeks.map((w) => SYSTEM_PROMPT.length + buildUserPrompt({ aggregate: w.aggregate }).length);
   const charsA = weeks.map((w) => LEGACY_SYSTEM.length + legacyUserPrompt({ aggregate: w.aggregate }).length);
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+  // Gemini 실측 보정: 원자료(1주 실측 등)의 첫 시도 호출 입력 토큰 ÷ 그 주 프롬프트 글자 수, 성공 호출 평균 출력 토큰, 주당 평균 호출 수
+  const measured = (file: string, chars: number[]) => {
+    const raw = readRaw(file);
+    const ok = (raw?.calls ?? []).filter((c) => c.http_status === 200);
+    const first = ok.filter((c) => c.attempt === 1);
+    if (first.length === 0) return null;
+    const perChar = first.reduce((x, c) => x + c.input_tokens, 0) / first.reduce((x, c) => x + chars[c.week - 1], 0);
+    const out = ok.reduce((x, c) => x + c.output_tokens, 0) / ok.length;
+    const weeksDone = raw!.weeks.length;
+    return { perChar, out: Math.round(out), weeks: weeksDone, callsPerWeek: weeksDone ? ok.length / weeksDone : 1, calls: ok.length };
+  };
+  const mA = measured(RAW.e2a, charsA);
+  const mB = measured(RAW.e2b, charsB);
+  const gem = (m: ReturnType<typeof measured>, chars: number[], assumed: number) =>
+    m ? { inTok: sum(chars) * m.perChar, outTok: m.out, callsPerWeek: m.callsPerWeek } : { inTok: sum(chars) * (claudePerChar / CLAUDE_TOKEN_FACTOR), outTok: assumed, callsPerWeek: null };
   const rows = [
-    { id: "E2 (a) 보강 전", model: GEMINI_MODEL, inTok: sum(charsA) * (claudePerChar / CLAUDE_TOKEN_FACTOR), outTok: GEMINI_OUTPUT_ASSUMED.a },
-    { id: "E2 (b) 자리표시", model: GEMINI_MODEL, inTok: sum(charsB) * (claudePerChar / CLAUDE_TOKEN_FACTOR), outTok: GEMINI_OUTPUT_ASSUMED.b },
-    { id: "E3 Haiku", model: HAIKU_MODEL, inTok: sum(charsB) * claudePerChar, outTok: calibrated ? cOut : 1024 },
+    { id: "E2 (a) 보강 전", model: GEMINI_MODEL, ...gem(mA, charsA, GEMINI_OUTPUT_ASSUMED.a) },
+    { id: "E2 (b) 자리표시", model: GEMINI_MODEL, ...gem(mB, charsB, GEMINI_OUTPUT_ASSUMED.b) },
+    ...(includeE3 ? [{ id: "E3 Haiku", model: HAIKU_MODEL, inTok: sum(charsB) * claudePerChar, outTok: calibrated ? cOut : 1024, callsPerWeek: null }] : []),
   ].map((r) => {
     const n = weeks.length;
     const inPerCall = r.inTok / n;
@@ -169,6 +184,8 @@ export function dryRun(weeks: WeekInput[], maxUsd: number) {
       output_tokens_per_call: r.outTok,
       expected_usd_min: n * one,
       expected_usd_max: n * MAX_CALLS_PER_WEEK * one,
+      measured_calls_per_week: r.callsPerWeek === null ? null : Math.round(r.callsPerWeek * 100) / 100,
+      expected_usd_at_measured_rate: r.callsPerWeek === null ? null : n * r.callsPerWeek * one,
       worst_usd: n * MAX_CALLS_PER_WEEK * worstOne,
     };
   });
@@ -178,8 +195,10 @@ export function dryRun(weeks: WeekInput[], maxUsd: number) {
     check_cost_usd: check?.cost_usd ?? 0,
     prices: PRICES,
     max_usd: maxUsd,
+    gemini_measured: { a: mA, b: mB },
     rows,
     total: {
+      expected_usd_at_measured_rate: rows.every((r) => r.expected_usd_at_measured_rate !== null) ? sum(rows.map((r) => r.expected_usd_at_measured_rate!)) : null,
       calls_min: sum(rows.map((r) => r.calls_min)),
       calls_max: sum(rows.map((r) => r.calls_max)),
       expected_usd_min: sum(rows.map((r) => r.expected_usd_min)),
@@ -189,9 +208,15 @@ export function dryRun(weeks: WeekInput[], maxUsd: number) {
     assumptions: [
       calibrated
         ? `Claude 입력 토큰 = 글자 수 × ${claudePerChar.toFixed(3)} (CP1 실제 1건: 입력 ${cIn}토큰 / 프롬프트 ${check!.prompt_chars}자, 도구 스키마 포함). Haiku 출력 = 실제 1건 ${cOut}토큰`
-        : "CP1 점검 호출 기록이 없어 1토큰/글자로 어림 (보정 안 됨)",
-      `Gemini 입력 토큰 = Claude 어림 ÷ ${CLAUDE_TOKEN_FACTOR} (BENCH_SPEC 4절 "토크나이저 약 30% 더 셈")`,
-      `Gemini 출력(사고 포함)은 실측 전 가정: (a) ${GEMINI_OUTPUT_ASSUMED.a}, (b) ${GEMINI_OUTPUT_ASSUMED.b} 토큰/호출`,
+        : check
+          ? `CP1 Claude 점검 호출 실패(HTTP ${check.http_status})로 Claude 토큰 보정 안 됨 (1토큰/글자)`
+          : "CP1 점검 호출 기록이 없어 1토큰/글자로 어림 (보정 안 됨)",
+      ...([["(a)", mA, GEMINI_OUTPUT_ASSUMED.a], ["(b)", mB, GEMINI_OUTPUT_ASSUMED.b]] as const).map(([id, m, assumed]) =>
+        m
+          ? `Gemini ${id} 실측 보정 (${m.weeks}주, 성공 호출 ${m.calls}건): 입력 = 글자 수 × ${m.perChar.toFixed(3)}, 출력(사고 포함) 평균 ${m.out}토큰/호출, 주당 호출 ${m.callsPerWeek.toFixed(2)}회`
+          : `Gemini ${id} 실측 없음: 입력 = Claude 어림 ÷ ${CLAUDE_TOKEN_FACTOR}, 출력(사고 포함) 가정 ${assumed}토큰/호출`,
+      ),
+      ...(includeE3 ? [] : ["E3(Claude Haiku)는 보류 (BENCH_SPEC 변경 이력 2026-12-24, 크레딧 없음). 표에서 뺌"]),
       `호출 수: 주당 최소 1회(첫 생성 통과) ~ 최대 ${MAX_CALLS_PER_WEEK}회(재생성 2회). 503/429 재시도는 과금되지 않는 것으로 봄`,
       `최악 = 최대 호출 × (입력 어림 + 최악 출력: Gemini ${WORST_OUTPUT_TOKENS[GEMINI_MODEL]}(어댑터에 출력 상한 없음, 모델 상한), Haiku ${WORST_OUTPUT_TOKENS[HAIKU_MODEL]}(max_tokens)). 실제 실행은 호출마다 이 최악 비용으로 상한 $${maxUsd}을 검사해 넘기 전에 멈춘다`,
     ],
