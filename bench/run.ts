@@ -2,6 +2,7 @@
 // E2·E3 (B2): --dry-run은 호출 없이 예상 호출 수·비용만, --check-claude는 Claude Haiku 실제 호출 1건(CP1),
 //   --resume은 원자료(bench/results/raw/)에 있는 주를 다시 부르지 않음, --max-usd는 총 LLM 비용 상한(기본 5, CP1 점검 호출 포함),
 //   --weeks N은 앞 N주만 (실측 보정용), E3·--check-claude는 보류(크레딧 없음)로 막혀 있다.
+//   --rejudge는 호출 없이 원자료(bench/results/raw/)의 최종 원문·본문으로 판정만 다시 하고 e2.json·표본을 다시 쓴다.
 //   --score-review는 채워진 bench/review/e2-sample.csv로 bench/results/e2-review.json을 만든다 (생성·호출 없음).
 // --seeds N: 시드 BENCH_SEED(기본 20261224)부터 연속 N개로 생성+E1을 반복해 bench/results/e1-seeds.json에 쓴다.
 //   이때는 단일 시드 산출물(bench/data/, bench/labels.json, bench/results/e1.json)을 건드리지 않고 임시 폴더에서 돌린다.
@@ -19,6 +20,7 @@ import { Budget } from "./llm-cost";
 import {
   dryRun,
   loadKeys,
+  rejudge,
   runClaudeCheck,
   runKind,
   saveClaudeCheck,
@@ -58,6 +60,7 @@ function parseArgs(argv: string[]) {
     resume: argv.includes("--resume"),
     checkClaude: argv.includes("--check-claude"),
     scoreReview: argv.includes("--score-review"),
+    rejudge: argv.includes("--rejudge"),
     weeks: argv.indexOf("--weeks") >= 0 ? Number(argv[argv.indexOf("--weeks") + 1]) : undefined,
   };
 }
@@ -231,9 +234,14 @@ function printDryRun(d: ReturnType<typeof dryRun>) {
 /** E3(Claude)는 보류 (BENCH_SPEC 변경 이력 2026-12-24: Anthropic 크레딧 없음). Claude 호출 경로를 막는다 */
 const E3_ON_HOLD = "E3는 보류 (BENCH_SPEC 2026-12-24, Anthropic 크레딧 없음). Claude 호출(--only e3, --check-claude)은 하지 않는다";
 
-async function runLlm(only: "e2" | "e3" | undefined, seed: number, opts: { dryRun: boolean; resume: boolean; maxUsd: number; checkClaude: boolean; weeks?: number }) {
+async function runLlm(only: "e2" | "e3" | undefined, seed: number, opts: { dryRun: boolean; resume: boolean; maxUsd: number; checkClaude: boolean; weeks?: number; rejudge: boolean }) {
   if ((only === "e3" && !opts.dryRun) || opts.checkClaude) throw new Error(E3_ON_HOLD);
   const all = loadWeekAggregates(DATA_DIR);
+  if (opts.rejudge) {
+    rejudge(all);
+    console.log("판정 다시 함 (호출 없음) → bench/results/raw/e2-a.json, e2-b.json");
+    return;
+  }
   if (opts.weeks !== undefined && !(Number.isInteger(opts.weeks) && opts.weeks >= 1 && opts.weeks <= all.length)) throw new Error(`--weeks 값은 1~${all.length} 정수`);
   const weeks = opts.weeks === undefined ? all : all.slice(0, opts.weeks);
   if (opts.checkClaude) {
@@ -263,7 +271,7 @@ async function runLlm(only: "e2" | "e3" | undefined, seed: number, opts: { dryRu
 }
 
 async function main() {
-  const { only, seeds, maxUsd, dryRun: dry, resume, checkClaude, scoreReview, weeks: weekLimit } = parseArgs(process.argv.slice(2));
+  const { only, seeds, maxUsd, dryRun: dry, resume, checkClaude, scoreReview, rejudge: rejudgeOnly, weeks: weekLimit } = parseArgs(process.argv.slice(2));
   const seed = parseSeed(process.env.BENCH_SEED);
 
   if (scoreReview) {
@@ -303,7 +311,7 @@ async function main() {
   }
 
   if (llmMode) {
-    await runLlm(only as "e2" | "e3" | undefined, seed, { dryRun: dry, resume, maxUsd, checkClaude, weeks: weekLimit });
+    await runLlm(only as "e2" | "e3" | undefined, seed, { dryRun: dry, resume, maxUsd, checkClaude, weeks: weekLimit, rejudge: rejudgeOnly });
     if (dry || checkClaude) return;
     const lines: string[] = [];
     if (only === "e2" && weekLimit === undefined) {

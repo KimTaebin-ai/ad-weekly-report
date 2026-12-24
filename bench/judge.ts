@@ -5,6 +5,9 @@
 //    "참 항목 전부"(placeholders의 모든 key 항목 + 같은 값의 만원·ROAS 배 표기)를 넣는다.
 //    그러면 본문 쪽 불일치만 남는다: 집계에 없는 값(body_only), 값은 있지만 문맥(지표·범위·기간·방향)이 다름
 //    (context_mismatch), 보고 기간 밖 날짜(date_out_of_range). 이 중 하나라도 있으면 숫자 오류 보고서.
+//    보정 2가지 (E2 (a) 실측에서 드러남, 판정기 쪽 한계이지 LLM 숫자 오류가 아님):
+//    - 반올림하면 0.0%인 증감은 앱 key가 없어 참 항목에 빠져 있었다 → "0.0%" 항목을 두 방향 모두 넣는다.
+//    - 앱 숫자 추출은 "2026년 8월 20일"의 연도를 숫자로 뽑는다 → 대조 전에 "2026-8-20"으로 바꿔 날짜로 판정한다.
 // 2) key-문맥 불일치 ((b) 자리표시: 값은 코드가 채우므로 대신 key 선택을 본다)
 //    원문의 {{key}}마다, 같은 문장에서 key 앞의 가장 가까운 범위 낱말·지표 낱말과 key의 범위·지표가 맞는지,
 //    key 앞 구간(직전 key 뒤부터)에 반대 기간 낱말("전주"/"이번 주", "전주 대비"는 제외)이 있는지 본다.
@@ -16,7 +19,7 @@
 //    - 차단·R5: 앱 lib/reconcile.ts reconcileStatus의 본문 낱말 판정(block_claimed_but_none, block_missing,
 //      r5_missing, r5_claimed_but_none). 검수 상태 필드(mentions_*) 판정은 문구가 아니므로 뺀다.
 
-import type { WeeklyAggregate } from "../lib/aggregate";
+import type { Block, WeeklyAggregate } from "../lib/aggregate";
 import type { NumberItem } from "../lib/llm/types";
 import { buildPlaceholders } from "../lib/placeholders";
 import { expectedStatus, reconcile, reconcileStatus, roundHalfUp, type Mismatch } from "../lib/reconcile";
@@ -37,13 +40,30 @@ export function truthItems(a: WeeklyAggregate): NumberItem[] {
       items.push({ ...it, value: `${oneDec(pct / 100)}배` });
     }
   }
+  // 반올림하면 0.0%인 증감 (앱 placeholders는 key를 만들지 않는다)
+  const nameCount = new Map<string, number>();
+  for (const c of a.campaigns) nameCount.set(c.campaign, (nameCount.get(c.campaign) ?? 0) + 1);
+  const blocks: [string, Block][] = [
+    ["total", a.total],
+    ...(Object.entries(a.channels) as [string, Block][]),
+    ...a.campaigns.map((c): [string, Block] => [nameCount.get(c.campaign)! > 1 ? `${c.channel}/${c.campaign}` : c.campaign, c]),
+  ];
+  for (const [scope, b] of blocks) {
+    for (const [metric, c] of Object.entries(b.change) as [NumberItem["metric"], number | null][]) {
+      if (c === null || roundHalfUp(c, 1) !== 0) continue;
+      for (const direction of ["increase", "decrease"] as const) items.push({ metric, scope, period: "change", value: "0.0%", direction });
+    }
+  }
   return items;
 }
+
+/** "2026년 8월 20일" → "2026-8-20" (앱 숫자 추출이 연도를 숫자로 뽑지 않게) */
+export const normalizeYearDates = (draft: string) => draft.replace(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/g, "$1-$2-$3");
 
 const BODY_ERRORS = new Set(["body_only", "context_mismatch", "date_out_of_range"]);
 
 function bodyMismatches(a: WeeklyAggregate, draft: string, items: NumberItem[]): Mismatch[] {
-  return reconcile(a, { draft, numbers: items }).mismatches.filter((m) => m.source === "body" && BODY_ERRORS.has(m.reason));
+  return reconcile(a, { draft: normalizeYearDates(draft), numbers: items }).mismatches.filter((m) => m.source === "body" && BODY_ERRORS.has(m.reason));
 }
 
 /** (a) 최종 본문의 숫자 오류. []이면 오류 없음 */
@@ -195,7 +215,8 @@ export function keyContextCheck(a: WeeklyAggregate, template: string): KeyVerdic
   let prevEnd = 0;
   for (const m of template.matchAll(PLACEHOLDER_RE)) {
     const key = m[1].trim();
-    const [sStart, sEnd] = sentenceBounds(template, m.index);
+    // 문장 경계는 key를 가린 본문에서 찾는다 (key 이름 안의 마침표는 문장 끝이 아니다)
+    const [sStart, sEnd] = sentenceBounds(masked, m.index);
     const sentence = template.slice(sStart, sEnd).trim();
     const segStart = Math.max(sStart, prevEnd);
     prevEnd = m.index + m[0].length;

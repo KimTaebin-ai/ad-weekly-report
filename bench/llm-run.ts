@@ -290,6 +290,20 @@ export async function runKind(kind: Kind, weeks: WeekInput[], budget: Budget, re
   return raw;
 }
 
+/** 호출 없이 원자료의 최종 원문·본문으로 판정만 다시 한다 (판정기 수정 후) */
+export function rejudge(weeks: WeekInput[]) {
+  const byWeek = new Map(weeks.map((w) => [w.week, w.aggregate]));
+  for (const [kind, file] of [["e2a", RAW.e2a], ["e2b", RAW.e2b]] as const) {
+    const raw = readRaw(file);
+    if (!raw) continue;
+    for (const w of raw.weeks) {
+      if (w.draft === undefined) continue;
+      w.judge = judgeWeek(byWeek.get(w.week)!, { status: w.status === "ok" ? "ok" : "needs_review", draft: w.draft, template: w.template, attempts: [] }, kind !== "e2a");
+    }
+    writeRaw(file, raw);
+  }
+}
+
 // ---------- 결과 ----------
 
 export function writeE2Result(seed: number) {

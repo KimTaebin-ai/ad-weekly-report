@@ -1,0 +1,7 @@
+{
+  "experiment": "E2-review",
+  "source": "bench/review/e2-sample.csv",
+  "status": "미검토",
+  "total": 204,
+  "reviewed": 0
+}

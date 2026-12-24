@@ -1,0 +1,1433 @@
+{
+  "experiment": "E2",
+  "method": "a",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "gemini",
+  "weeks": [
+    {
+      "week": 1,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3019,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 452.9만원으로 전주 대비 4.2% 감소, 매출은 6,810.7만원으로 전주 대비 5.8% 증가, ROAS는 1,503.8%로 전주 대비 10.4% 증가했습니다.\n구글 채널은 클릭이 38,032건으로 전주 대비 840.5% 증가하며 성장을 견인했습니다.\n네이버 채널은 비용이 90.2만원으로 전주 대비 1.7% 감소했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 2,
+      "status": "ok",
+      "attempts": 2,
+      "first_rejected": true,
+      "latency_ms": 5848,
+      "rejections": [
+        [
+          "list_only: 121,189원 (r5_prev7_avg/Retargeting_Carousel/this_week)"
+        ],
+        []
+      ],
+      "draft": "전체 비용은 5,227,515원으로 전주 대비 15.4% 증가했고, 매출은 66,082,423원으로 3.0% 감소했으며, 광고 수익률은 1,264.1%로 15.9% 감소했습니다.\n메타 비용은 2,880,277원으로 전주 대비 33.8% 증가하며 상승세를 보였습니다.\n메타 캠페인 Retargeting_Carousel에서 1월 16일 비용이 446,636원으로 직전 7일 평균의 3.7배에 달해 급증하였습니다.\n발행 전 확인이 필요한 차단 항목이 있습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 3,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3262,
+      "rejections": [
+        []
+      ],
+      "draft": "총 비용은 5,265,691원으로 전주 대비 0.7% 증가, 매출은 72,109,782원으로 전주 대비 9.1% 증가, ROAS는 1,369.4%로 전주 대비 8.3% 증가했습니다.\n구글 비용은 45.7% 증가하고 메타 비용은 19.1% 감소하여 채널별 증감 폭이 컸습니다.\n구글 PMax_전체상품 캠페인은 1월 20일 비용이 685,757원으로 직전 7일 평균의 6.1배에 달해 급증했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 4,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2132,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 4,691,859원으로 전주 대비 10.9% 감소했고 매출은 59,239,204원으로 전주 대비 17.8% 감소했으며 ROAS는 1,262.6%로 전주 대비 7.8% 감소했습니다.\n구글 채널은 비용이 24.5% 감소하고 매출이 30.8% 감소하는 등 큰 변화를 보였습니다.\n메타 채널은 비용이 1.4% 감소하고 매출이 11.5% 감소했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 5,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 4811,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 5,411,157원으로 전주 대비 15.3% 증가, 매출은 69,304,273원으로 17.0% 증가, ROAS는 1,280.8%로 1.4% 증가했습니다.\n네이버는 브랜드검색 중심의 효율을 유지했고 메타는 2월 2일 Retargeting_Carousel 캠페인 비용이 716,178원으로 직전 7일 평균의 6.6배에 달해 급증세를 보였습니다.\n구글은 PMax와 브랜드 검색 모두에서 전환이 크게 늘어나며 전체 실적 성장을 견인했습니다.\n발행 전 확인이 필요한 차단 항목이 있습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 6,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2355,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 4,842,325원으로 전주 대비 10.5% 감소했고, 매출은 65,093,660원으로 6.1% 감소했으며, ROAS는 1,344.3%로 5.0% 증가했습니다.\n네이버는 비용이 947,457원으로 6.3% 증가하고 매출은 18,874,883원으로 8.8% 증가했습니다.\n구글은 비용이 1,433,582원으로 5.0% 감소하고 매출은 26,721,740원으로 18.6% 감소했습니다.\n발행 전 확인이 필요한 차단 항목이 있다",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 7,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 4418,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 4,796,606원으로 전주 대비 0.9% 감소, 매출은 71,048,943원으로 전주 대비 9.1% 증가, ROAS는 1,481.2%로 전주 대비 10.2% 증가했습니다.\n네이버 채널은 비용이 0.5% 감소하고 매출이 10.1% 증가하여 좋은 흐름을 보였습니다.\n구글 채널은 전환이 15.0% 증가하고 매출이 13.5% 증가하며 뚜렷한 성장을 나타냈습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 8,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3771,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 5,098,354원으로 전주 대비 6.3% 증가했고, 매출은 65,969,561원으로 전주 대비 7.1% 감소했으며, ROAS는 1,293.9%로 전주 대비 12.6% 감소했다.\n메타 비용은 2,571,441원으로 전주 대비 7.4% 증가하고 매출은 22,620,142원으로 전주 대비 13.4% 증가하며 상승세를 보였다.\n구글 매출은 25,668,588원으로 전주 대비 15.3% 감소하여 다소 주춤했다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 9,
+      "status": "ok",
+      "attempts": 3,
+      "first_rejected": true,
+      "latency_ms": 6583,
+      "rejections": [
+        [
+          "not_in_table: 488.9만원 (cost/total/this_week)",
+          "not_in_table: 7,389.9만원 (revenue/total/this_week)"
+        ],
+        [
+          "body_only: 2026"
+        ],
+        []
+      ],
+      "draft": "전체 비용은 4,889,577원으로 전주 대비 4.1% 감소했고, 매출은 73,899,814원으로 전주 대비 12.0% 증가했으며, ROAS는 1,511.4%로 전주 대비 16.8% 증가했습니다.\n구글 채널은 전환이 전주 대비 34.7% 증가하고 매출이 전주 대비 33.4% 증가하며 눈에 띄는 성장을 보였습니다.\n메타 채널의 Retargeting_Carousel 캠페인은 3월 5일에 비용 600,168원으로 직전 7일 평균의 5.1배에 달하는 비용 급증이 발생했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 10,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 1005491,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 5,064,120원으로 전주 대비 3.6% 증가했고, 매출은 70,059,970원으로 전주 대비 5.2% 감소했으며, ROAS는 1,383.5%로 전주 대비 8.5% 감소했다.\n네이버 채널은 비용이 2.1% 증가하고 매출이 4.0% 증가하며 안정적인 흐름을 보였다.\n구글 채널은 매출이 15.5% 감소하고 전환이 14.4% 감소하며 부진한 모습을 보였다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 11,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 5038,
+      "rejections": [
+        []
+      ],
+      "draft": "이번 주 전체 비용은 5,548,587원으로 전주 대비 9.6% 증가했고, 매출은 67,028,006원으로 전주 대비 4.3% 감소했으며, ROAS는 1,208.0%로 전주 대비 12.7% 감소했다.\n네이버 채널은 비용이 감소한 반면, 구글 채널은 비용이 39.4% 증가하며 큰 변화를 보였다.\n구글 채널의 Search_브랜드 캠페인은 3월 16일에 비용 370,655원으로 직전 7일 평균 대비 4.1배 증가하여 급증 경고가 발생했다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 12,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 1667,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 5,862,770원으로 전주 대비 5.7% 증가했고, 매출은 74,300,387원으로 10.8% 증가했으며, ROAS는 1,267.3%로 4.9% 증가했다.\n구글 채널은 전환과 매출이 크게 상승하며 좋은 흐름을 보였다.\n네이버와 메타 채널도 안정적인 지표 상승을 기록했다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 13,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 5732,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 5,801,965원으로 전주 대비 1.0% 감소했고, 매출은 69,566,489원으로 전주 대비 6.4% 감소했으며, ROAS는 1,199.0%로 전주 대비 5.4% 감소했다.\n네이버 채널은 비용이 5.3% 감소하고 매출이 15.8% 증가하여 뚜렷한 성장을 보였다.\n구글 채널은 비용이 2.8% 증가했으나 매출이 27.8% 감소하며 부진했다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 14,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2091,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 6,277,956원으로 전주 대비 8.2% 증가했고, 매출은 66,269,398원으로 전주 대비 4.7% 감소했으며, ROAS는 1,055.6%로 전주 대비 12.0% 감소했습니다.\n네이버 비용은 1,066,983원으로 전주 대비 6.7% 증가했습니다.\n구글 비용은 2,817,354원으로 전주 대비 17.9% 증가했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 15,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2429,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 6,696,988원으로 전주 대비 6.7% 증가, 매출은 73,595,677원으로 전주 대비 11.1% 증가, ROAS는 1098.9%로 전주 대비 4.1% 증가했습니다.\n네이버 채널은 비용이 11.3% 증가하였으며, 메타 채널은 전환수가 16.5% 감소했습니다.\n구글 채널은 매출이 41.5% 크게 증가하여 성장을 견인했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 16,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 4698,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 3,821,623원으로 전주 대비 1.9% 증가, 매출은 40,325,471원으로 전주 대비 0.5% 증가, ROAS는 1055.2%로 전주 대비 1.4% 감소했습니다.\n네이버 비용은 1,401,025원으로 전주 대비 18.0% 증가한 반면 메타 비용은 2,420,598원으로 전주 대비 5.5% 감소했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 17,
+      "status": "ok",
+      "attempts": 2,
+      "first_rejected": true,
+      "latency_ms": 7631,
+      "rejections": [
+        [
+          "body_only: 8,379,093원",
+          "body_only: 68,878,356원",
+          "body_only: 822.0%",
+          "body_only: 375.4만원"
+        ],
+        []
+      ],
+      "draft": "전체 비용은 8,379,093원으로 전주 대비 25.2% 증가했고, 매출은 68,878,356원으로 전주 대비 7.3% 감소했으며, ROAS는 822.0%로 전주 대비 25.9% 감소했습니다.\n메타 비용은 3,754,878원으로 전주 대비 55.1% 증가하며 가장 큰 폭의 변화를 보였습니다.\n네이버 일반키워드_침대 캠페인에서 4월 28일 비용이 103,569원으로 직전 7일 평균의 3.6배를 기록하며 급증했습니다.\n메타 Prospecting_Reels 캠페인에서 4월 29일 비용이 1,417,128원으로 직전 7일 평균의 5.7배를 기록하며 급증했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 18,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2360,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,183,493원으로 전주 대비 14.3% 감소, 매출은 76,150,719원으로 10.6% 증가, ROAS는 1,060.1%로 29.0% 증가했습니다.\n구글 채널은 비용이 3,083,823원으로 전주 대비 10.5% 증가하고 매출이 27.7% 증가하며 상승세를 보였습니다.\n메타 채널은 비용이 2,282,965원으로 전주 대비 39.2% 감소하며 효율 조정이 이루어졌습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 19,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 4122,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,243,849원으로 전주 대비 0.8% 증가, 매출은 67,138,191원으로 전주 대비 11.8% 감소, ROAS는 926.8%로 전주 대비 12.6% 감소했습니다.\n메타 비용은 2,373,710원으로 전주 대비 4.0% 증가하여 눈에 띄는 상승세를 보였습니다.\n구글 매출은 28,399,184원으로 전주 대비 18.3% 감소하여 하락폭이 컸습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 20,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3623,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,548,624원으로 전주 대비 4.2% 증가, 매출은 71,967,770원으로 전주 대비 7.2% 증가, ROAS는 953.4%로 전주 대비 2.9% 증가했습니다.\n네이버는 비용과 매출이 모두 증가하며 안정적인 성과를 보였습니다.\n메타는 매출과 효율이 다소 감소한 반면 구글은 매출과 효율이 크게 증가했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 21,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2870,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,163,466원으로 전주 대비 5.1% 감소했고, 매출은 73,401,636원으로 2.0% 증가했으며, ROAS는 1,024.7%로 7.5% 증가했다.\n네이버 비용은 1,905,534원으로 전주 대비 0.2% 감소했다.\n메타 비용은 2,427,286원으로 전주 대비 2.2% 감소했다.\n구글 비용은 2,830,646원으로 전주 대비 10.4% 감소했다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 22,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2351,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 9,552,125원으로 전주 대비 33.3% 증가, 매출은 75,734,936원으로 전주 대비 3.2% 증가, ROAS는 792.9%로 전주 대비 22.6% 감소했습니다.\n메타 채널은 전환과 매출이 크게 상승하며 좋은 흐름을 보였습니다.\n네이버의 일반키워드_소파 캠페인은 6월 5일에 비용이 1,123,992원으로 직전 7일 평균 대비 5.5배 급증했습니다.\n구글의 PMax_전체상품 캠페인은 6월 2일에 비용이 1,426,374원으로 직전 7일 평균 대비 4.9배 급증했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 23,
+      "status": "ok",
+      "attempts": 3,
+      "first_rejected": true,
+      "latency_ms": 12142,
+      "rejections": [
+        [
+          "not_in_table: 9.6배 (roas/total/this_week)"
+        ],
+        [
+          "not_in_table: 9.6배 (roas/total/this_week)"
+        ],
+        []
+      ],
+      "draft": "전체 비용은 7,759,912원으로 전주 대비 18.8% 감소했고 매출은 74,909,358원으로 전주 대비 1.1% 감소했으며 ROAS는 965.3%로 전주 대비 21.8% 증가했습니다.\n네이버 채널 비용은 1,870,547원으로 전주 대비 34.2% 감소했습니다.\n메타 채널의 Retargeting_Carousel 캠페인에서 6월 14일 비용이 429,808원으로 직전 7일 평균 대비 3.4배 급증했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 24,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 4383,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,880,573원으로 전주 대비 1.6% 증가했고, 매출은 76,248,532원으로 1.8% 증가했으며, ROAS는 9.7배로 0.2% 증가했습니다.\n네이버 비용은 2,048,941원으로 전주 대비 9.5% 증가했고, 구글 매출은 33,835,153원으로 7.7% 증가했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 25,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 6207,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,879,690원으로 전주 대비 0% 감소했으며, 매출은 78,855,862원으로 전주 대비 3.4% 증가, ROAS는 1,000.7%로 전주 대비 3.4% 증가했습니다.\n구글 채널은 매출이 10.9% 증가하며 좋은 성과를 보였습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 26,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 5410,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,721,576원으로 전주 대비 2.0% 감소했고 매출은 74,287,439원으로 전주 대비 5.8% 감소했으며 ROAS는 9.6배로 전주 대비 3.9% 감소했습니다.\n네이버 채널은 비용과 매출이 모두 증가하여 긍정적인 흐름을 보였습니다.\n메타 채널은 매출이 감소하며 다소 아쉬운 성과를 기록했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 27,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 4169,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,004,713원으로 전주 대비 3.7% 증가했고, 매출은 77,444,892원으로 전주 대비 4.3% 증가했으며, ROAS는 967.5%로 전주 대비 0.6% 증가했습니다.\n네이버 채널은 비용과 매출이 모두 증가하며 안정적인 성과를 보였습니다.\n메타 채널은 매출이 전주 대비 8.3% 증가하며 눈에 띄는 성장을 기록했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 28,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3216,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,478,055원으로 전주 대비 6.6% 감소, 매출은 77,640,263원으로 0.3% 증가, ROAS는 1,038.2%로 7.3% 증가했습니다.\n네이버 비용이 14.3% 감소하여 눈에 띄게 줄었습니다.\n메타 ROAS가 12.7% 증가하여 효율이 좋아졌습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 29,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3472,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,995,939원으로 전주 대비 20.3% 증가, 매출은 84,267,399원으로 전주 대비 8.5% 증가, ROAS는 9.4배로 전주 대비 9.8% 감소했습니다.\n구글 비용은 4,365,674원으로 전주 대비 35.2% 증가하여 가장 큰 폭의 비용 변화를 보였습니다.\n구글의 Search_브랜드 캠페인에서 7월 20일에 비용이 423,596원으로 직전 7일 평균의 3.6배에 달해 급증 현상이 발생했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 30,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2166,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 6,320,526원으로 전주 대비 9.0% 감소했고, 매출은 54,211,854원으로 전주 대비 11.9% 감소했으며, ROAS는 857.7%로 전주 대비 3.3% 감소했습니다.\n메타 채널의 비용은 21.7% 증가한 반면, 구글 채널의 비용은 27.1% 감소했습니다.\n메타 채널의 Retargeting_Carousel 캠페인에서 2026-07-30 날짜에 548,960원이 집행되어 직전 7일 평균의 4.5배에 달하는 비용 급증이 발생했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 31,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3498,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,450,255원으로 전주 대비 0.8% 증가, 매출은 80,872,012원으로 4.2% 증가, ROAS는 957.0%로 3.4% 증가했습니다.\n네이버 채널은 비용과 매출이 모두 증가하며 안정적인 성과를 보였습니다.\n구글 채널은 비용이 18.9% 증가하고 매출도 11.6% 증가하며 활발한 집행이 이루어졌습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 32,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2212,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 7,907,183원으로 전주 대비 6.4% 감소하였고, 매출은 87,484,336원으로 8.2% 증가하였으며, ROAS는 1,106.4%로 15.6% 증가했습니다.\n구글 채널은 비용이 14.2% 감소했음에도 매출이 21.5% 증가하여 눈에 띄는 성장을 보였습니다.\n메타 채널은 비용이 0.8% 증가하고 매출은 5.2% 증가했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 33,
+      "status": "needs_review",
+      "attempts": 3,
+      "first_rejected": true,
+      "latency_ms": 12159,
+      "rejections": [
+        [
+          "body_only: 2026"
+        ],
+        [
+          "body_only: 2026"
+        ],
+        [
+          "body_only: 2026"
+        ]
+      ],
+      "draft": "전체 비용은 11,862,656원으로 전주 대비 50% 증가했고 매출은 83,924,590원으로 전주 대비 4.1% 감소했으며 ROAS는 707.5%로 전주 대비 36.1% 감소했습니다.\n메타 비용은 전주 대비 63% 증가했고 구글 비용은 전주 대비 71.8% 증가했습니다.\n메타 2026년 8월 20일 Prospecting_Reels 캠페인 비용이 1,653,570원으로 직전 7일 평균의 6.8배에 달해 급증했습니다.\n구글 2026년 8월 17일 PMax_전체상품 캠페인 비용이 2,528,813원으로 직전 7일 평균의 7.4배에 달해 급증했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 34,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 3232,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,369,910원으로 전주 대비 29.4% 감소, 매출은 77,197,699원으로 전주 대비 8.0% 감소, ROAS는 9.2배로 전주 대비 30.4% 증가했습니다.\n구글 채널은 비용이 40.0% 감소하며 가장 큰 폭의 비용 감소를 보였습니다.\n메타 채널은 ROAS가 40.5% 증가하며 효율이 눈에 띄게 개선되었습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 35,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 1722,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,011,862원으로 전주 대비 4.3% 감소하였고, 매출은 74,904,161원으로 3.0% 감소하였으며, ROAS는 9.3배로 1.4% 증가했습니다.\n네이버 채널은 비용이 줄고 효율이 다소 개선되었으며, 메타 채널은 비용과 매출이 모두 큰 폭으로 감소했습니다.\n구글 채널은 비용과 매출이 소폭 증가하며 안정적인 흐름을 유지했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 36,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 1870,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,292,112원으로 전주 대비 3.5% 증가, 매출은 81,049,570원으로 전주 대비 8.2% 증가, ROAS는 977.4%로 전주 대비 4.5% 증가했습니다.\n메타 채널은 비용과 매출이 모두 늘어나는 눈에 띄는 변화를 보였습니다.\n구글 채널 역시 매출이 안정적으로 상승하는 흐름을 기록했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 37,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2268,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,438,232원으로 전주 대비 1.8% 증가, 매출은 83,736,311원으로 3.3% 증가, ROAS는 992.3%로 1.5% 증가했습니다.\n네이버 비용은 2,235,502원으로 전주 대비 5.4% 증가하고 매출은 24,401,357원으로 17.8% 증가했습니다.\n구글 비용은 3,508,525원으로 전주 대비 0.9% 증가한 반면 메타 비용은 2,694,205원으로 0.1% 증가했습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 38,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 4111,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 5,852,577원으로 전주 대비 1.9% 증가했고, 매출은 68,437,235원으로 10.2% 증가했으며, ROAS는 1,169.4%로 8.1% 증가했습니다.\n네이버 채널은 매출이 9.8% 감소한 반면, 구글 채널은 매출이 23.1% 증가하여 뚜렷한 성장을 보였습니다.\n발행 전 확인이 필요한 차단 항목이 있다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 39,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2213,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 4,929,325원으로 전주 대비 3.5% 증가, 매출은 47,492,742원으로 전주 대비 8.5% 증가, ROAS는 963.5%로 전주 대비 4.8% 증가했습니다.\n네이버 채널 비용은 2,174,294원으로 전주 대비 1.2% 감소하였고, 메타 채널 비용은 2,755,031원으로 전주 대비 7.6% 증가했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    },
+    {
+      "week": 40,
+      "status": "ok",
+      "attempts": 1,
+      "first_rejected": false,
+      "latency_ms": 2027,
+      "rejections": [
+        []
+      ],
+      "draft": "전체 비용은 8,042,900원으로 전주 대비 6.5% 감소, 매출은 82,873,776원으로 전주 대비 1.9% 감소, ROAS는 1030.4%로 전주 대비 5.0% 증가했습니다.\n네이버 비용은 2,366,559원으로 전주 대비 8.8% 증가한 반면 메타 비용은 2,416,736원으로 전주 대비 12.3% 감소했습니다.\n차단 항목은 없습니다.",
+      "judge": {
+        "number_errors": [],
+        "status_errors": []
+      }
+    }
+  ],
+  "calls": [
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 1,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6055,
+      "output_tokens": 657,
+      "latency_ms": 3004,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.003459,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 2,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6201,
+      "output_tokens": 673,
+      "latency_ms": 3616,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0035428,
+      "rejection": [
+        "list_only: 121,189원 (r5_prev7_avg/Retargeting_Carousel/this_week)"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 2,
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6321,
+      "output_tokens": 714,
+      "latency_ms": 2211,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0036813,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 3,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6186,
+      "output_tokens": 719,
+      "latency_ms": 3256,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0036533000000000004,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 4,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6057,
+      "output_tokens": 676,
+      "latency_ms": 2125,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0035071,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 5,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6168,
+      "output_tokens": 620,
+      "latency_ms": 2159,
+      "backoff_ms": 1000,
+      "retries": 1,
+      "cost_usd": 0.0034003999999999996,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 6,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6067,
+      "output_tokens": 896,
+      "latency_ms": 2345,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0040601,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 7,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6032,
+      "output_tokens": 678,
+      "latency_ms": 2010,
+      "backoff_ms": 1000,
+      "retries": 1,
+      "cost_usd": 0.0035046,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 8,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6027,
+      "output_tokens": 801,
+      "latency_ms": 3765,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0038106,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 9,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6170,
+      "output_tokens": 593,
+      "latency_ms": 2187,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0033335,
+      "rejection": [
+        "not_in_table: 488.9만원 (cost/total/this_week)",
+        "not_in_table: 7,389.9만원 (revenue/total/this_week)"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 9,
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6344,
+      "output_tokens": 725,
+      "latency_ms": 2256,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0037156999999999997,
+      "rejection": [
+        "body_only: 2026"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 9,
+      "attempt": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6269,
+      "output_tokens": 734,
+      "latency_ms": 2127,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0037156999999999997,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 10,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6036,
+      "output_tokens": 680,
+      "latency_ms": 2314,
+      "backoff_ms": 31000,
+      "retries": 5,
+      "cost_usd": 0.0035108,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 11,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6146,
+      "output_tokens": 665,
+      "latency_ms": 5034,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0035063000000000004,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 12,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6029,
+      "output_tokens": 448,
+      "latency_ms": 1663,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0029287,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 13,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6025,
+      "output_tokens": 672,
+      "latency_ms": 5723,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0034875,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 14,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 5997,
+      "output_tokens": 666,
+      "latency_ms": 2086,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0034641,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 15,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6005,
+      "output_tokens": 617,
+      "latency_ms": 2416,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.003344,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 16,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 4833,
+      "output_tokens": 660,
+      "latency_ms": 4694,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0030998999999999996,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 17,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6312,
+      "output_tokens": 686,
+      "latency_ms": 1939,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0036086,
+      "rejection": [
+        "body_only: 8,379,093원",
+        "body_only: 68,878,356원",
+        "body_only: 822.0%",
+        "body_only: 375.4만원"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 17,
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6485,
+      "output_tokens": 890,
+      "latency_ms": 5675,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0041705,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 18,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6029,
+      "output_tokens": 739,
+      "latency_ms": 2353,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0036561999999999996,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 19,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6034,
+      "output_tokens": 680,
+      "latency_ms": 4117,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0035101999999999998,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 20,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6018,
+      "output_tokens": 452,
+      "latency_ms": 1671,
+      "backoff_ms": 1000,
+      "retries": 1,
+      "cost_usd": 0.0029353999999999995,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 21,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6038,
+      "output_tokens": 788,
+      "latency_ms": 2863,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0037813999999999994,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 22,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6318,
+      "output_tokens": 780,
+      "latency_ms": 2344,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0038453999999999997,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 23,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6189,
+      "output_tokens": 823,
+      "latency_ms": 2288,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0039142,
+      "rejection": [
+        "not_in_table: 9.6배 (roas/total/this_week)"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 23,
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6314,
+      "output_tokens": 712,
+      "latency_ms": 4790,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0036742,
+      "rejection": [
+        "not_in_table: 9.6배 (roas/total/this_week)"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 23,
+      "attempt": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6314,
+      "output_tokens": 711,
+      "latency_ms": 5050,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0036717,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 24,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6064,
+      "output_tokens": 653,
+      "latency_ms": 4377,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0034517,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 25,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6025,
+      "output_tokens": 487,
+      "latency_ms": 4019,
+      "backoff_ms": 1000,
+      "retries": 1,
+      "cost_usd": 0.003025,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 26,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 5998,
+      "output_tokens": 449,
+      "latency_ms": 2181,
+      "backoff_ms": 3000,
+      "retries": 2,
+      "cost_usd": 0.0029219,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 27,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 5999,
+      "output_tokens": 508,
+      "latency_ms": 3038,
+      "backoff_ms": 1000,
+      "retries": 1,
+      "cost_usd": 0.0030697,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 28,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6015,
+      "output_tokens": 546,
+      "latency_ms": 3213,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0031695,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 29,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6165,
+      "output_tokens": 707,
+      "latency_ms": 3466,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.003617,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 30,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 4619,
+      "output_tokens": 724,
+      "latency_ms": 2162,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0031956999999999997,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 31,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6075,
+      "output_tokens": 563,
+      "latency_ms": 3492,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.00323,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 32,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6017,
+      "output_tokens": 675,
+      "latency_ms": 2208,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0034926,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 33,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6294,
+      "output_tokens": 1014,
+      "latency_ms": 2845,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0044231999999999995,
+      "rejection": [
+        "body_only: 2026"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 33,
+      "attempt": 2,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6393,
+      "output_tokens": 1015,
+      "latency_ms": 4732,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0044554,
+      "rejection": [
+        "body_only: 2026"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 33,
+      "attempt": 3,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6393,
+      "output_tokens": 885,
+      "latency_ms": 4564,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.004130399999999999,
+      "rejection": [
+        "body_only: 2026"
+      ]
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 34,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6022,
+      "output_tokens": 561,
+      "latency_ms": 3230,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0032091,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 35,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6000,
+      "output_tokens": 459,
+      "latency_ms": 1717,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0029475,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 36,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6000,
+      "output_tokens": 450,
+      "latency_ms": 1867,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.002925,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 37,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6039,
+      "output_tokens": 898,
+      "latency_ms": 2266,
+      "backoff_ms": 0,
+      "retries": 0,
+      "cost_usd": 0.0040567,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 38,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 4887,
+      "output_tokens": 555,
+      "latency_ms": 1881,
+      "backoff_ms": 1000,
+      "retries": 1,
+      "cost_usd": 0.0028536,
+      "rejection": []
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 39,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "backoff_ms": 0,
+      "retries": 0,
+      "timeouts": 0,
+      "rejection": [],
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 4853,
+      "output_tokens": 660,
+      "latency_ms": 2196,
+      "cost_usd": 0.0031058999999999995
+    },
+    {
+      "experiment": "E2",
+      "method": "a",
+      "week": 40,
+      "attempt": 1,
+      "model": "gemini-3.5-flash-lite",
+      "backoff_ms": 0,
+      "retries": 0,
+      "timeouts": 0,
+      "rejection": [],
+      "http_status": 200,
+      "stop_reason": "STOP",
+      "input_tokens": 6075,
+      "output_tokens": 660,
+      "latency_ms": 2024,
+      "cost_usd": 0.0034725
+    }
+  ],
+  "stopped": null
+}
